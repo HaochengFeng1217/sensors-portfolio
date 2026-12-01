@@ -16,7 +16,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [03 · Characterization](Module03/README.md) | Sensor response, calibration, noise, filtering and hysteresis | [Reflection 3](Reflections/ref03.md) |
 | [04 · Liquid measurement](Module04/README.md) | Retrospective study of Zhenning Yu's tank experiments | [Reflection 4](Reflections/ref04.md) |
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
-| [06 · Interactive installations](Module06/README.md) | Group lab on 25 November · HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
+| [06 · Interactive installations](Module06/README.md) | HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
