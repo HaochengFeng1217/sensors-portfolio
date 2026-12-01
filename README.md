@@ -16,6 +16,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [03 · Characterization](Module03/README.md) | Sensor response, calibration, noise, filtering and hysteresis | [Reflection 3](Reflections/ref03.md) |
 | [04 · Liquid measurement](Module04/README.md) | Retrospective study of Zhenning Yu's tank experiments | [Reflection 4](Reflections/ref04.md) |
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
+| [06 · Interactive installations](Module06/README.md) | Credited group HUB75 panel, power and sound/UART experiments | [Reflection 6](Reflections/ref06.md) |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
@@ -45,14 +46,14 @@ The module pages map learning goals to evidence and identify remaining work. Doc
 
 ## Current status
 
-The six module folders contain the available evidence through Day 5. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
+The seven module folders contain local experiments and credited group evidence through Module 6. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session; Reflection 6 studies the group’s panel and UART results. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
 
 This repository includes Module05 and the latest review additions. Course-channel sharing has not been recorded.
 
 ## Collaboration and methods
 
 - **Haocheng Feng** maintains this portfolio. [GitHub profile](https://github.com/HaochengFeng1217)
-- **Zhenning Yu** performed the linked Module 2 Tasks 5, 6, 7 and 9 and all Module 4 experiments. Haocheng was absent from Module 4; the reflection does not claim practical participation. [Partner portfolio](https://github.com/LudwigMo/sensorik-aktorik-portfolio)
+- **Zhenning Yu** performed the linked Module 2 Tasks 5, 6, 7 and 9 and all Module 4 experiments, and maintains the credited group Module 6 record. Haocheng was absent from Module 4; the reflection does not claim practical participation. [Partner portfolio](https://github.com/LudwigMo/sensorik-aktorik-portfolio)
 - **AI assistance** is identified in the experiment and reflection records. Student observations, instrument readings, calculated results and teammate evidence are distinguished.
 - All current lab records are written in **English**. Original data and unsuccessful attempts are retained with their limitations.
 
@@ -66,4 +67,4 @@ The live workbook may change. Local arrangements follow the course LMS or instru
 
 [Completeness review](PORTFOLIO-REVIEW.md) · [Reflection index](Reflections/README.md) · [Hardware inventory](Hardware/README.md) · [New module template](ModuleNN.md)
 
-*Last documentation review: 18 November 2026.*
+*Last documentation update: 1 December 2026.*

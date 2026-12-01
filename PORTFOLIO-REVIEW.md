@@ -4,6 +4,10 @@
 
 Reviewed: 18 November 2026. Scope: Module 0 (pre-study) and Modules 1–5 currently represented in the portfolio. Later modules are not assessed. This is an evidence audit, not a claim of complete course competency. All additions below are documentation, source checks or calculations from saved data; no new hardware experiments were performed during this review.
 
+## Follow-up — 1 December 2026
+
+The original review below covers Modules 0–5. A later [Module 6 evidence index](Module06/README.md) and [Reflection 6](Reflections/ref06.md) now link Zhenning Yu’s group work. No personal bench participation is claimed. The source-referenced project, photographs and video were absent from the reviewed revision, so reported results could not be corroborated against those artifacts. Task 3 play/story evidence, sensor-link failure behavior and latency remain unverified.
+
 ## What was added or corrected now
 
 | Module | Immediate addition / correction | Remaining evidence gaps |
