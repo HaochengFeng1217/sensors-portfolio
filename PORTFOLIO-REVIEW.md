@@ -6,7 +6,7 @@ Reviewed: 18 November 2026. Scope: Module 0 (pre-study) and Modules 1–5 curren
 
 ## Follow-up — 1 December 2026
 
-The original review below covers Modules 0–5. Haocheng’s teammates led the Module 6 lab on Wednesday, 25 November 2026. The evidence index and reflection draw on the group results documented by Zhenning Yu. The source-referenced project, photographs and video were absent from the reviewed revision, so reported results could not be corroborated against those artifacts. Task 3 play/story evidence, sensor-link failure behavior and latency remain unverified. [Module 6 evidence index](Module06/README.md) · [Reflection 6](Reflections/ref06.md)
+The original review below covers Modules 0–5. Haocheng’s teammates led the Module 6 lab on Wednesday, 25 November 2026. The evidence index and reflection draw on the group results documented by Zhenning Yu. Zhenning’s updated report includes firmware, photos and demonstration videos for breathing and tap-to-change-colour. Sensor-link failure behavior and latency remain open follow-up tests. [Module 6 evidence index](Module06/README.md) · [Reflection 6](Reflections/ref06.md)
 
 ## What was added or corrected now
 

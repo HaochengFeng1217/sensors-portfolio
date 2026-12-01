@@ -12,7 +12,7 @@ My main takeaway from this module is that a HUB75 panel needs a different mental
 
 The group used a border, corner colours and a diagonal to make errors visible. When the border was displaced by one column, separate lines at x = 0 and x = 31 helped check the edges before the clock-phase change was accepted. I would use the same fixed pattern to check pixel positions, colour and timing before adding animation. [Test and correction][first-light]
 
-The reported full-white current increased from 0.36 A at 64/255 to 1.25 A at 255/255. At the latter setting, 4.92 V × 1.25 A gives 6.15 W of panel input power. [Power measurements][power]
+The group reported 4.97 V and 0.36 A at 64/255, or about 1.79 W. At 255/255, the current reached 1.25 A. At the latter setting, 4.92 V × 1.25 A gives 6.15 W of panel input power. [Power measurements][power]
 
 ## What was difficult?
 
@@ -23,6 +23,8 @@ A distorted image does not identify a unique fault. The report's individual sign
 The two-controller arrangement separates microphone/IMU acquisition from panel refresh. The report describes a breathing animation timed with `millis()`. The sensor board sends relative sound level as `L` and hue as `H` over UART. I would keep the animation running when sensor messages pause, and test a defined fallback when the sensor board disconnects.
 
 The group reported that tapping the table briefly raised the display brightness and that tilting the Stick changed its `H` messages. I would test the full tilt-to-display path and measure the delay between a sensor input and the visible response. [Task 2 description][breathe]
+
+The tap toy turns the sound level into a discrete event. It changes colour at 70 and waits for the level to fall to 35 or below before accepting another tap. That separation reminds me of the hysteresis test in Module 3. The group also found that the panel could brighten without changing colour, and fixed it by redrawing when the selected colour changed. I would test the same thresholds in a noisier room and count unwanted colour changes. [Task 3 design note][tap-design] · [Demo video][tap-video]
 
 ## Interaction with peers and instructors
 
@@ -40,7 +42,9 @@ Zhenning Yu documented the group’s setup and results. I used the write-up to c
 
 I can explain why a fixed pattern helps diagnose refresh problems, how brightness affects the power budget and how the two boards divide the work. For a follow-up test, I would disconnect the sensor link during an animation and record how the display responds and recovers. [Module coverage and limits](../Module06/README.md#coverage-and-limits)
 
-[report]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/6920376ad8b0c8bc604d2ab6ba8478dbc4dba13a/Module06/README.md
-[first-light]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/6920376ad8b0c8bc604d2ab6ba8478dbc4dba13a/Module06/README.md#task-1-first-light-and-the-power-ceiling
-[power]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/6920376ad8b0c8bc604d2ab6ba8478dbc4dba13a/Module06/README.md#power-measurements
-[breathe]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/6920376ad8b0c8bc604d2ab6ba8478dbc4dba13a/Module06/README.md#task-2-breathe-and-listen
+[report]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/README.md
+[first-light]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/README.md#task-1-first-light-and-the-power-ceiling
+[power]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/README.md#power-measurements
+[breathe]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/README.md#task-2-breathe-and-listen
+[tap-design]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/codes/Task3-play/README.md
+[tap-video]: https://github.com/LudwigMo/sensorik-aktorik-portfolio/blob/91b632cd992a44e96ade2e2095242d75d3c808ec/Module06/pictures/task3-tap-to-change-colour.mp4
