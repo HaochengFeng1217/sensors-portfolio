@@ -16,7 +16,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [03 · Characterization](Module03/README.md) | Sensor response, calibration, noise, filtering and hysteresis | [Reflection 3](Reflections/ref03.md) |
 | [04 · Liquid measurement](Module04/README.md) | Retrospective study of Zhenning Yu's tank experiments | [Reflection 4](Reflections/ref04.md) |
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
-| [06 · Interactive installations](Module06/README.md) | Credited group HUB75 panel, power and sound/UART experiments | [Reflection 6](Reflections/ref06.md) |
+| [06 · Interactive installations](Module06/README.md) | Group lab on 25 November · HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
@@ -46,7 +46,7 @@ The module pages map learning goals to evidence and identify remaining work. Doc
 
 ## Current status
 
-The seven module folders contain local experiments and credited group evidence through Module 6. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session; Reflection 6 studies the group’s panel and UART results. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
+The seven module folders contain local experiments and credited group evidence through Module 6. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. Reflection 6 discusses the panel and UART results from the 25 November group lab led by Haocheng’s teammates. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
 
 This repository includes Module05 and the latest review additions. Course-channel sharing has not been recorded.
 

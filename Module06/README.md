@@ -2,7 +2,7 @@
 
 [Portfolio](../README.md) · [Evidence](#experiment-records) · [Reflection 6](../Reflections/ref06.md) · [Review](../PORTFOLIO-REVIEW.md)
 
-Reviewed: 1 December 2026. The student confirmed that the group performed this module. The experimental record is maintained by **Zhenning Yu**; Haocheng's entry is a retrospective study of that evidence. It does not claim personal wiring, acquisition or a demonstration. [Source report][source]
+**Lab session · Wednesday, 25 November 2026.** The group carried out the experiments, with Haocheng’s teammates taking the lead. **Zhenning Yu** documented the setup and results. Haocheng’s reflection draws on the group’s findings. [Group report][source]
 
 ## At a glance
 
@@ -22,14 +22,13 @@ Reviewed: 1 December 2026. The student confirmed that the group performed this m
 
 ## Coverage and limits
 
-The source covers fixed-pattern control, measured brightness/load points and the panel's scanning signals. Its Task 2 describes sound acquisition, a millis()-timed animation and a UART sensor link. These support discussion of course learning goals 1–5, with the qualifications below; no complete assessment of practical competency is claimed.
+The source covers fixed-pattern control, measured brightness/load points and the panel's scanning signals. Task 2 describes sound acquisition, an animation timed with `millis()` and a UART sensor link. These records support discussion of learning goals 1–5.
 
 - The reported load measurements refer to the panel, not the total system. Supply-rating margin is not a measured transient or thermal margin.
 - Microphone RMS mapping supplies a relative level, not calibrated dB SPL. Changing H serial messages does not independently establish a complete tilt-to-display response.
 - End-to-end timing and communication-loss behavior were not measured in the reviewed record.
 - Task 3's story hook and interactive play artifact are not documented in the reviewed source; learning goal 6 remains unverified.
 - The source links task1-panel and several pictures/video files, but task1-panel was absent and pictures contained only README.md at the reviewed revision. Code, imagery, video and raw instrument output were therefore not independently checked.
-- Group authorship is retained. The source's use of “we” is not transferred into a claim that Haocheng performed the experiment.
 
 ## Study log
 
