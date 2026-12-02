@@ -81,7 +81,8 @@ Haocheng checked the marked 5 V relay control side with the lock and its 12 V ad
 ## Evidence and coverage
 
 - Motor observations, current readings and position checks support learning goals 2–5. The ultrasonic hysteresis and push-button interlock support learning goal 6.
-- Original videos were recorded for the SG90 motor-bench and distance-controlled servo tests. The files are pending addition to the repository.
+- **Task 1 — SG90 motor bench.** [Clip 1](task1-motors/sg90-bench-clip-1.mp4) and [Clip 2](task1-motors/sg90-bench-clip-2.mp4) show the SG90 and Mega-F5 setup used for the motion tests.
+- **Task 2 — Distance-controlled servo.** [Ultrasonic servo demonstration](task2-distance-control/ultrasonic-servo-demonstration.mp4) shows the tabletop sensor and servo test.
 - Codex assisted with firmware, serial-log checks and documentation. Observed shaft movement and meter readings came from the bench.
 
 [Reflection 7](../Reflections/ref07.md)
