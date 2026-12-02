@@ -12,6 +12,7 @@ Short reflections connect the laboratory evidence with what it means and what to
 | 04 | [Liquid measurement and sensor selection](ref04.md) | Retrospective study · absent from the session |
 | 05 | [LEDs and light output](ref05.md) | Draft · based on recorded hardware results |
 | 06 | [LED animation, sound and installations](ref06.md) | Group lab · 25 November 2026 |
+| 07 | [Motors, motion and connectivity](ref07.md) | Draft · motor bench, ultrasonic servo control and lock handover |
 
 ## Reading these drafts
 

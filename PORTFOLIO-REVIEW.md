@@ -8,6 +8,10 @@ Reviewed: 18 November 2026. Scope: Module 0 (pre-study) and Modules 1–5 curren
 
 The original review below covers Modules 0–5. Haocheng’s teammates led the Module 6 lab on Wednesday, 25 November 2026. The evidence index and reflection draw on the group results documented by Zhenning Yu. Zhenning’s updated report includes firmware, photos and demonstration videos for breathing and tap-to-change-colour. Sensor-link failure behavior and latency remain open follow-up tests. [Module 6 evidence index](Module06/README.md) · [Reflection 6](Reflections/ref06.md)
 
+## Follow-up — 2 December 2026
+
+Haocheng recorded Module 7 motor tests, the ultrasonic servo and button interlock, and an unloaded relay check. The powered lock and connectivity tests were handed over. Zhenning's published ToF implementation is linked separately. [Module 7 evidence](Module07/README.md) · [Reflection 7](Reflections/ref07.md)
+
 ## What was added or corrected now
 
 | Module | Immediate addition / correction | Remaining evidence gaps |
