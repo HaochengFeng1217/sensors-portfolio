@@ -17,6 +17,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [04 · Liquid measurement](Module04/README.md) | Retrospective study of Zhenning Yu's tank experiments | [Reflection 4](Reflections/ref04.md) |
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
 | [06 · Interactive installations](Module06/README.md) | HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
+| [07 · Motors and motion](Module07/README.md) | Servo, stepper and DC motor tests, ultrasonic hysteresis and a button interlock | [Reflection 7](Reflections/ref07.md) |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
@@ -46,9 +47,9 @@ The module pages map learning goals to evidence and identify remaining work. Doc
 
 ## Current status
 
-The seven module folders contain local experiments and credited group evidence through Module 6. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. Reflection 6 discusses the panel and UART results from the 25 November group lab led by Haocheng’s teammates. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
+The portfolio contains local experiments and credited group evidence through Module 7. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. Reflection 6 discusses the panel and UART results from the 25 November group lab led by Haocheng’s teammates. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
 
-This repository includes Module05 and the latest review additions. Course-channel sharing has not been recorded.
+Module 7 records the motor bench, ultrasonic servo control and relay check. The powered lock and connectivity tests were handed over. Course-channel sharing has not been recorded.
 
 ## Collaboration and methods
 
@@ -67,4 +68,4 @@ The live workbook may change. Local arrangements follow the course LMS or instru
 
 [Completeness review](PORTFOLIO-REVIEW.md) · [Reflection index](Reflections/README.md) · [Hardware inventory](Hardware/README.md) · [New module template](ModuleNN.md)
 
-*Last documentation update: 1 December 2026.*
+*Last documentation update: 2 December 2026.*
