@@ -52,6 +52,10 @@ export class PoolPhysics {
     body.ballNumber = point.number;
     body.addEventListener('collide', ({ body: other, contact }) => {
       const impact = Math.abs(contact.getImpactVelocityAlongNormal());
+      // Rule observation is independent of the sound threshold and pair de-duplication.
+      if (point.number === 0 && Number.isInteger(other.ballNumber) && other.ballNumber > 0 && this.firstContactPending) {
+        this.recordContact(other.ballNumber);
+      }
       if (impact < 0.12 || (!other.isRail && body.id > other.id)) return;
       this.onEvent({ type: other.isRail ? 'rail' : 'collision', speed: impact, number: point.number });
     });
@@ -59,7 +63,13 @@ export class PoolPhysics {
     return ball;
   }
 
+  recordContact(number) {
+    this.firstContactPending = false;
+    this.onEvent({type: 'cue_contact', number});
+  }
+
   reset() {
+    this.firstContactPending = false;
     for (const ball of this.balls) if (!ball.pocketed) this.world.removeBody(ball.body);
     this.balls = rackPositions().map(point => this.createBall(point));
     this.accumulator = 0;
@@ -78,6 +88,7 @@ export class PoolPhysics {
     const dir = angleVector(angle);
     const speed = shotSpeed(power);
     this.restElapsed = 0;
+    this.firstContactPending = true;
     this.cue.body.applyImpulse(new CANNON.Vec3(BALL_MASS * speed * dir.x, 0, BALL_MASS * speed * dir.z));
     return true;
   }
@@ -95,6 +106,18 @@ export class PoolPhysics {
 
   step() {
     // Planar approximation: ball centres remain at one radius above the cloth.
+    if (this.firstContactPending && !this.cue.pocketed) {
+      // Cannon may retain contact across turns. Count a touching ball when the cue moves into it.
+      const {position, velocity} = this.cue.body;
+      for (const ball of this.active) {
+        if (!ball.number) continue;
+        const dx = ball.body.position.x - position.x, dz = ball.body.position.z - position.z;
+        if (dx * velocity.x + dz * velocity.z > 0 && Math.hypot(dx, dz) <= 2 * RADIUS + 1e-6) {
+          this.recordContact(ball.number);
+          break;
+        }
+      }
+    }
     this.world.step(FIXED_STEP);
     let moving = false;
     for (const ball of this.active) {
@@ -144,8 +167,10 @@ export class PoolPhysics {
     return true;
   }
 
-  respotCue() {
-    if (!this.cue.pocketed || !this.atRest) return false;
+  respotCue() { return this.respotBall(0); }
+  respotBall(number) {
+    const index=this.balls.findIndex(ball=>ball.number===number);
+    if (index < 0 || !this.balls[index].pocketed || !this.atRest) return false;
     const safe = (x, z) => Math.abs(x) < HALF_L - 0.12 && Math.abs(z) < HALF_W - 0.12 &&
       this.active.every(({ body }) => Math.hypot(x - body.position.x, z - body.position.z) > RADIUS * 2 + 0.005);
     let spot = null;
@@ -153,14 +178,14 @@ export class PoolPhysics {
       for (const sign of [1, -1]) {
         const z = sign * row * 0.07;
         for (let col = 0; col < 15; col++) {
-          const x = -HALF_L / 2 + (col % 2 ? 1 : -1) * Math.ceil(col / 2) * 0.07;
-          if (safe(x, z)) { spot = { number: 0, x, z }; break; }
+          const x = (number===0?-HALF_L/2:0.535) + (col % 2 ? 1 : -1) * Math.ceil(col / 2) * 0.07;
+          if (safe(x, z)) { spot = { number, x, z }; break; }
         }
         if (spot) break;
       }
     }
     if (!spot) return false;
-    this.balls[0] = this.createBall(spot);
+    this.balls[index] = this.createBall(spot);
     return true;
   }
 }

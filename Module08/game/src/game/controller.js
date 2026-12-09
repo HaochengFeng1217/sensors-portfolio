@@ -1,4 +1,6 @@
 import { PoolPhysics } from '../physics/pool-physics.js';
+import { EightBallMatch, GameTypes } from './eight-ball.js';
+export { GameTypes };
 import { MAX_PULLBACK_MM } from '../physics/config.js';
 
 export const States = Object.freeze({ AIMING: 'AIMING', READY: 'READY', BACKSWING: 'BACKSWING',
@@ -14,11 +16,15 @@ export class GameController {
     this.onEvent = onEvent;
     this.physics = new PoolPhysics(event => this.handlePhysicsEvent(event));
     this.mode = Modes.KEYBOARD;
+    this.gameType=GameTypes.PRACTICE;
+    this.match=new EightBallMatch();
+    this.shotSerial=0;
     this.connections = { hardware: false, simulation: false };
     this.resetGame();
   }
   resetGame() {
     this.physics.reset();
+    this.match.reset();
     this.angle = 0;
     this.power = 65;
     this.pullbackMm = 65;
@@ -27,10 +33,18 @@ export class GameController {
     this.scratch = false;
     this.strikeAnimation = null;
     this.lastShotId = null;
+    this.lastShotUid=null;
     this.state = this.readyState();
     this.onEvent({ type: 'reset' });
     return true;
   }
+  get remainingNumbers(){return this.physics.active.map(ball=>ball.number).filter(n=>n>0);}
+  setGameType(type){
+    if(!Object.values(GameTypes).includes(type)||this.strikeAnimation||this.state===States.BALLS_MOVING)return false;
+    if(type===this.gameType)return true;
+    this.gameType=type;return this.resetGame();
+  }
+  setPlayerName(index,name){return this.match.rename(index,name);}
   get connectionSource() { return this.mode === Modes.SIMULATION ? 'simulation' : 'hardware'; }
   get remoteConnected() { return this.connections[this.connectionSource]; }
   readyState() {
@@ -78,7 +92,7 @@ export class GameController {
     const initialPullbackMm = this.pullbackMm;
     this.pullbackMm = Math.max(this.pullbackMm, Math.min(220, 25 + power * 1.7));
     this.state = States.BACKSWING;
-    this.strikeAnimation = { source, shotId, time: 0, initialPullbackMm, pullbackMm: this.pullbackMm, duration: 0.27, angle: this.angle, power };
+    this.strikeAnimation = { source, shotId, time: 0, initialPullbackMm, pullbackMm: this.pullbackMm, duration: 0.27, angle: this.angle, power, player:this.gameType===GameTypes.VERSUS?this.match.active:null };
     return true;
   }
   setConnectionStatus(connected, source = 'hardware') {
@@ -124,10 +138,12 @@ export class GameController {
         this.strikeAnimation = null;
         if (accepted) {
           this.shots++;
+          this.lastShotUid=++this.shotSerial;
           this.lastShotId = anim.shotId;
+          if(this.gameType===GameTypes.VERSUS)this.match.begin(this.remainingNumbers,this.lastShotUid);
           this.scratch = false;
           this.state = States.BALLS_MOVING;
-          this.onEvent({ type: 'strike', speed: anim.power / 100, shotId: anim.shotId });
+          this.onEvent({ type: 'strike', speed: anim.power / 100, shotId: anim.shotId, shotUid:this.lastShotUid, player:anim.player });
           physicsDt = Math.max(0, anim.time - anim.duration);
         } else {
           this.locked = false;
@@ -142,21 +158,34 @@ export class GameController {
           this.physics.respotCue();
           this.onEvent({ type: 'respot' });
         }
+        const result=this.gameType===GameTypes.VERSUS?this.match.complete():null;
+        if(result?.respotEight){
+          if(!this.physics.respotBall(8)){
+            // This cannot normally occur on a legal table. End safely rather than leave a missing 8.
+            this.match.winner=1-result.player; result.winner=this.match.winner;
+            result.message='Unable to re-spot 8-ball · rack ended';
+          }else this.onEvent({type:'respot',number:8});
+        }
         this.locked = false;
-        this.state = this.physics.remaining === 0 ? States.FINISHED : this.readyState();
-        if (this.state === States.FINISHED) this.onEvent({ type: 'finished' });
+        const finished=this.gameType===GameTypes.VERSUS?this.match.winner!==null:this.physics.remaining===0;
+        this.state=finished?States.FINISHED:this.readyState();
+        if(result)this.onEvent({type:'turn_complete',...result});
+        this.onEvent({type:'shot_end',shotUid:this.lastShotUid});
+        if (finished) this.onEvent({ type: 'finished',winner:this.match.winner });
       }
     }
   }
   handlePhysicsEvent(event) {
     if (event.type === 'pocket' && event.number === 0) this.scratch = true;
+    if(this.gameType===GameTypes.VERSUS)this.match.event(event);
     this.onEvent(event);
   }
   getGameState() {
     return { state: this.state, angle_deg: this.angle, power: this.power,
       pullback_mm: this.pullbackMm, locked: this.locked, shots: this.shots,
       score: 15 - this.physics.remaining, remaining_balls: this.physics.remaining,
-      shot_id: this.lastShotId, scratch: this.scratch, mode: this.mode,
+      shot_id: this.lastShotId, shot_uid:this.lastShotUid, game_type:this.gameType,
+      match:this.gameType===GameTypes.VERSUS?this.match.snapshot(this.remainingNumbers):null, scratch: this.scratch, mode: this.mode,
       connected: this.connections.hardware, simulation_connected: this.connections.simulation };
   }
 }

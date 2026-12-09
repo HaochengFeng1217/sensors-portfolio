@@ -14,6 +14,11 @@ export class AimGuide {
     this.direction=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(),new THREE.Vector3()]),new THREE.LineBasicMaterial({color:0xf6c96c,transparent:true,opacity:.8,depthTest:false}));
     this.group.add(this.direction);this.direction.renderOrder=4;this.direction.frustumCulled=false;
   }
+  setTheme(cyber){
+    this.line.material.color.setHex(cyber?0x9bfbff:0xe8f4e4);
+    this.ghost.material.color.setHex(cyber?0x41edf8:0xe3eee4);
+    this.direction.material.color.setHex(cyber?0xfaa4ec:0xf6c96c);
+  }
   sync(game, enabled) {
     this.group.visible=enabled&&[States.AIMING,States.READY,States.BACKSWING].includes(game.state)&&!game.strikeAnimation&&!game.physics.cue.pocketed;
     if(!this.group.visible)return;

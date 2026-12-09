@@ -30,12 +30,12 @@ function woodTexture() {
   });
 }
 
-function clothTexture() {
+function clothTexture(base=[28,105,76]) {
   return textureFromCanvas((ctx,w,h) => {
     const random=seededRandom(5), image=ctx.createImageData(w,h);
     for(let i=0; i<image.data.length; i+=4) {
       const n=Math.round(random()*17-8);
-      image.data[i]=28+n; image.data[i+1]=105+n; image.data[i+2]=76+n; image.data[i+3]=255;
+      image.data[i]=base[0]+n; image.data[i+1]=base[1]+n; image.data[i+2]=base[2]+n; image.data[i+3]=255;
     }
     ctx.putImageData(image,0,0);
   },256,256);
@@ -74,6 +74,12 @@ export function buildTable() {
   const leather=new THREE.MeshStandardMaterial({color:0x222525,roughness:.71});
   const marker=new THREE.MeshStandardMaterial({color:0xe4d5b3, roughness:.4});
   const clothMap=clothTexture();clothMap.repeat.set(6,6);
+  const cyberCloth=clothTexture([22,50,73]);cyberCloth.repeat.copy(clothMap.repeat);
+  const neon=new THREE.Group();neon.name='Cyberpunk cabinet illumination';table.add(neon);
+  const cyan=new THREE.MeshStandardMaterial({color:0x37dcef,emissive:0x06c4e7,emissiveIntensity:1.6,roughness:.3});
+  const violet=new THREE.MeshStandardMaterial({color:0xe63dbd,emissive:0xa91b91,emissiveIntensity:1.6,roughness:.3});
+  const glowCyan=new THREE.MeshBasicMaterial({color:0x38daf2});
+  const glowViolet=new THREE.MeshBasicMaterial({color:0xeb5ac8});
   const felt=new THREE.Mesh(new THREE.ShapeGeometry(clothShape()),new THREE.MeshStandardMaterial({map:clothMap,roughness:.97,side:THREE.DoubleSide}));
   felt.rotation.x=-Math.PI/2; felt.receiveShadow=true; table.add(felt);
   // Solid cabinet sits below the visibly cut cloth, leaving room for the pocket wells.
@@ -88,6 +94,15 @@ export function buildTable() {
     box(table,dims(.095,.105),position(.1025,.033),wood);
     box(table,dims(.009,.016),position(.1515,.041),trim);
     box(table,dims(.008,.008),position(.059,.088),darkWood);
+    const stripMat=rail.sign>0?cyan:violet;
+    const glowMat=rail.sign>0?glowCyan:glowViolet;
+    box(neon,dims(.013,.012),position(.159,.055),stripMat);
+    box(neon,dims(.006,.006),position(.158,-.22),glowMat);
+    for(let j=1;j<=4;j++){
+      const p=position(.163,-.15);p[rail.axis==='x'?0:2]=rail.from+length*j/5;
+      const d=rail.axis==='x'?[.034,.025,.005]:[.005,.025,.034];
+      box(neon,d,p,glowMat);
+    }
     const count=rail.axis==='x'?3:2;
     for(let i=1;i<=count;i++) {
       const alongMark=rail.from+length*i/(count+1);
@@ -102,6 +117,8 @@ export function buildTable() {
     well.position.set(p.x,-.04,p.z); table.add(well);
     const lip=new THREE.Mesh(new THREE.TorusGeometry(p.radius+.012,.012,10,40),leather);
     lip.rotation.x=-Math.PI/2;lip.position.set(p.x,.005,p.z);lip.castShadow=true;table.add(lip);
+    const halo=new THREE.Mesh(new THREE.TorusGeometry(p.radius+.019,.0034,6,40),p.id<3?glowViolet:glowCyan);
+    halo.rotation.x=-Math.PI/2;halo.position.set(p.x,.021,p.z);neon.add(halo);
   }
   for(const x of [-HALF_L+.23, HALF_L-.23]) for(const z of [-HALF_W+.14,HALF_W-.14]) {
     const leg=new THREE.Mesh(new THREE.CylinderGeometry(.065,.041,.58,8),wood);
@@ -114,5 +131,17 @@ export function buildTable() {
     const spot=new THREE.Mesh(new THREE.CircleGeometry(.007,20),new THREE.MeshBasicMaterial({color:0xa4b19a,transparent:true,opacity:.62}));
     spot.rotation.x=-Math.PI/2;spot.position.set(x,.0015,0);table.add(spot);
   }
+  table.userData.setTheme=(cyber, effects=true)=>{
+    neon.visible=cyber;
+    felt.material.map=cyber?cyberCloth:clothMap;felt.material.needsUpdate=true;
+    wood.map=cyber?null:walnutMap;wood.color.setHex(cyber?0x172331:0xffffff);wood.roughness=cyber?.29:.36;wood.metalness=cyber?.48:.05;wood.needsUpdate=true;
+    darkWood.color.setHex(cyber?0x0b1420:0x301e18);
+    trim.color.setHex(cyber?0x345e78:0x9d7450);trim.metalness=cyber?.65:.12;
+    cushion.color.setHex(cyber?0x213c5e:0x164e37);
+    leather.color.setHex(cyber?0x25213c:0x222525);
+    marker.color.setHex(cyber?0x9cbde5:0xe4d5b3);
+    cyan.emissiveIntensity=violet.emissiveIntensity=effects?1.6:.65;
+  };
+  table.userData.setTheme(false);
   return table;
 }

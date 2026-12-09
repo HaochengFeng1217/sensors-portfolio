@@ -2,7 +2,7 @@
 
 **Motion-Controlled 3D Billiards Game** — HSBI Sensors & Actuators, Module 08 Final Project.
 
-A standalone single-player 3D pool practice game, designed as the computer-side interface for a future wireless StickS3 cue. The game works with keyboard and mouse without any connected hardware. It does not open a serial port, reflash devices, modify the existing Sensor Lab, or require an Internet connection once installed.
+A local 3D pool game for solo practice or a two-player 8-ball match. Play with keyboard and mouse or the wired StickS3 controller. The game works with keyboard and mouse without any connected hardware. It does not open a serial port, reflash devices, modify the existing Sensor Lab, or require an Internet connection once installed.
 
 ## Quick start (Windows)
 
@@ -27,6 +27,12 @@ npm start
 ```
 
 Use `npm ci` for a reproducible dependency installation. Dependency versions: Three.js 0.180.0, cannon-es 0.20.0, ws 8.18.3, Vite 6.4.1. All renderer assets are produced locally from code; there are no CDN requests. The release includes the prebuilt bundle and the pure-JavaScript WebSocket runtime with its license. See `docs/licenses/` for library notices.
+
+## Two-player game, appearance and Stroke Lab
+
+Use the Game selector to start a local two-player rack. Edit the player names in the scoreboard. Appearance switches between Classic and Cyberpunk during play. Stroke Lab opens the offline light, medium and strong examples with a time plot and normalized power. The profile wizard becomes available after connecting and calibrating a StickS3.
+
+[Rules, measured replay and hardware acceptance](docs/PHASE3.md)
 
 ## Controls
 

@@ -2,7 +2,7 @@
 
 **Haocheng Feng · HSBI Sensors & Actuators · Work in progress**
 
-Motion Pool is a standalone 3D single-player billiards practice game designed for a wireless motion-controlled cue. The computer-side game was developed with AI assistance and tested locally in Chrome before hardware integration.
+Motion Pool is a 3D billiards game with solo practice and local two-player 8-ball designed for a wireless motion-controlled cue. The computer-side game was developed with AI assistance and tested locally in Chrome before hardware integration.
 
 ![Motion Pool free observation view](game/docs/screenshots/03-free-view.jpg)
 
@@ -10,12 +10,18 @@ Motion Pool is a standalone 3D single-player billiards practice game designed fo
 
 **[Step-by-step installation and hardware guide (Windows/macOS)](REPRODUCE.md)**
 
+## Local two-player and Stroke Lab
+
+Start the prebuilt game, choose **Two players · 8-ball**, then choose **Cyberpunk** under Visual theme. Both players share the controls. Open **Stroke Lab** to replay the three recorded USB strokes or configure a personal profile when a StickS3 is available.
+
+[Phase 3 rules, power calibration and validation](game/docs/PHASE3.md)
+
 ## Computer-side prototype
 
 - A 9 ft pool table, sixteen numbered balls, six pockets, a 3D cue, three camera views and a shared planar physics engine.
 - Keyboard and mouse play without hardware, plus a local WebSocket controller and a separately labeled software simulator.
 - Keyboard fine aim: 0.25° per tap; 8°/s continuous after a 180 ms hold.
-- 28 automated tests passed, including collision, pockets, reset, duplicate shot rejection and fine-aim timing. Actual Chrome tests include breaking, scoring, mouse and keyboard input, cue-ball re-spotting and software WebSocket control.
+- The Phase 2 baseline passed 28 automated tests, including collision, pockets, reset, duplicate shot rejection and fine-aim timing. Actual Chrome tests include breaking, scoring, mouse and keyboard input, cue-ball re-spotting and software WebSocket control.
 
 [Game source and launch instructions](game/README.md) · [Controller contract](game/docs/INTEGRATION.md) · [Validation report](game/docs/VALIDATION.md)
 

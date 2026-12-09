@@ -8,12 +8,11 @@ import { GameUI } from './ui/interface.js';
 import { PoolSound } from './audio/sound.js';
 
 const sound=new PoolSound();
-let ui=null;
-const game=new GameController(event=>{sound.play(event);ui?.event(event);});
+let ui=null,scene=null;
+const game=new GameController(event=>{sound.play(event);ui?.event(event);if(scene)scene.event(event,game);});
 const protocol=new GameProtocol(game);
 const socket=new GameSocket(protocol,on=>ui?.setBridgeStatus(on));
 const simulator=new DebugSimulator(socket,on=>ui?.setSimulationStatus(on));
-let scene;
 try {scene=new PoolScene(document.getElementById('viewport'));}
 catch(error) {
   socket.stop();
@@ -34,7 +33,7 @@ window.motionPool=Object.freeze({
   getGameState:()=>game.getGameState(),
   setConnectionStatus:connected=>game.setConnectionStatus(connected),
   setControlMode:mode=>game.setControlMode(mode),
-  getDiagnostics:()=>({ camera:scene.rig.mode,guideVisible:scene.guide.group.visible,cueVisible:scene.cue.group.visible,
+  getDiagnostics:()=>({ theme:scene.theme, calibration:protocol.strokeCalibration.phase, button:protocol.buttonFeedback, camera:scene.rig.mode,guideVisible:scene.guide.group.visible,cueVisible:scene.cue.group.visible,
     balls:game.physics.balls.map(b=>({number:b.number,pocketed:b.pocketed,x:b.body.position.x,y:b.body.position.y,z:b.body.position.z})),
     webSocketOnline:ui.bridgeOnline,simulationOnline:ui.simOnline, lastProtocolResult:protocol.lastResult, telemetry:structuredClone(protocol.telemetry), motionAim:protocol.motionAim.status, hardwareTrim:protocol.hardwareTrim, stroke:protocol.strokeStatus, lastStroke:protocol.lastStroke })
 });

@@ -25,6 +25,12 @@ Available at `window.motionPool` and implemented in `src/game/controller.js`.
 
 0° points along the table's +X axis from the starting white ball toward the rack; clockwise in overhead view is positive (+Z). Physics uses metres and seconds. The API returns false for disallowed operations or invalid data. Hardware events must pass through the protocol to enforce deduplication and connectivity.
 
+## Phase 3 state fields
+
+Game-state responses additionally expose `game_type` (practice or eight-ball), `shot_uid` (accepted impulses, monotonically increasing during the page lifetime), and `match` (null in practice). The match snapshot includes zero-based `active`, `winner` and `shotPlayer` indices, a one-based turn number, player names, shots, fouls, groups, counts remaining, break status and the latest turn result. `shot_uid` is null on a new rack until the first impulse is accepted; the underlying counter continues across racks. Remote `shot_id` keeps its existing per-source semantics.
+
+An MP2 telemetry frame can supply unsigned `button_presses`. The first observed counter synchronizes the input. A new single increment toggles the lock when calibrated and available. Counts received during a busy table or a calibration session are consumed. Disconnect or a source-clock interruption requires a fresh aim calibration and a button baseline.
+
 ## State machine
 
 ```mermaid

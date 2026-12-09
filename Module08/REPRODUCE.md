@@ -20,6 +20,12 @@ macOS/Linux: from the game directory, run `bash start-motion-pool.sh`.
 
 Open the printed loopback address (usually http://127.0.0.1:8765/). Keep this terminal open.
 
+### Try Phase 3 without hardware
+
+Extract the Phase 3 package into a new directory. Its prebuilt files and local WebSocket runtime are included. Keep the game server running. Select **Two players · 8-ball**, enter both names and use the same keyboard. Select **Cyberpunk** under Visual theme. **Stroke Lab → Recorded StickS3** shows the three saved waveform excerpts immediately. Switch examples or sensitivity and check the displayed gameplay power. The hardware bridge is only needed for a physical controller.
+
+See [Phase 3 validation and house rules](game/docs/PHASE3.md).
+
 ## 4. Prepare the hardware
 
 The current firmware is independent MP2, compatible with the PC bridge in this checkout. A previously flashed MP1 device still supports motion but not button events. If the device has another team's firmware, first back up its existing flash; do not overwrite it without permission. Compile and upload the sketch using the board settings in the firmware README. The ESP32-S3 may remain in download mode after upload; short-press power to reset normally if necessary.

@@ -37,8 +37,14 @@ export class RelativeImuAim {
   reset(){this.state='uncalibrated';this.angle=null;this.bias=null;this.q=null;this.lastMs=null;this.calStart=null;this.samples=[];this.progress=0;this.reason='Calibrate with cue held still';}
   start(origin){this.reset();this.origin=normalizeAngle(origin);this.state='calibrating';this.reason='Keep StickS3 still for 1.6 seconds';}
   get status(){ return {state:this.state,progress:this.progress,angle:this.angle,bias:this.bias?.slice()??null,reason:this.reason}; }
+  reanchor(origin){
+    if(this.state!=='tracking'||!this.q)return false;
+    const h=heading(this.q);if(h===null){this.reset();this.reason='Cue near vertical · recalibrate aim';return false;}
+    this.reference=h;this.origin=normalizeAngle(origin);this.angle=this.origin;
+    return true;
+  }
   linearAcceleration(sample) {
-    if (this.state !== 'tracking' || !this.q) return null;
+    if (this.state !== 'tracking' || !this.q || !axes.every(k=>Number.isFinite(sample[k])) || !Number.isFinite(sample.sensor_timestamp_ms)) return null;
     const g=rotate([this.q[0],-this.q[1],-this.q[2],-this.q[3]],[0,0,1]);
     const x=sample.ax-g[0],y=sample.ay-g[1],z=sample.az-g[2];
     return {timestamp_ms:sample.sensor_timestamp_ms,axial_g:-x,lateral_g:Math.hypot(y,z),gyro_dps:Math.hypot(sample.gx,sample.gy,sample.gz)};

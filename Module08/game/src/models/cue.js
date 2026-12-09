@@ -15,6 +15,13 @@ export class CueModel {
       const mesh=new THREE.Mesh(new THREE.CylinderGeometry(frontRadius,backRadius,end-start,24),material);
       mesh.rotation.z=-Math.PI/2;mesh.position.x=(start+end)/2;mesh.castShadow=true;this.group.add(mesh);
     };
+    this.setTheme=cyber=>{
+      maple.color.setHex(cyber?0x9abad3:0xcfa973);
+      grip.color.setHex(cyber?0x192333:0x292b29);
+      butt.color.setHex(cyber?0x3d4268:0x64452d);
+      metal.color.setHex(cyber?0x27e6ef:0xd5c293);metal.emissive.setHex(cyber?0x12596e:0);
+      chalk.color.setHex(cyber?0x68f3ff:0x6da7d5);
+    };
     segment(-1.46,-1.42,.014,.014,ivory);
     segment(-1.42,-1.13,.014,.013,butt);
     segment(-1.13,-.79,.013,.0117,grip);
