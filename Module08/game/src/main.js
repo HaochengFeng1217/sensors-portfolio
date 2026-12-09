@@ -22,7 +22,7 @@ catch(error) {
   throw error;
 }
 ui=new GameUI(game,scene,sound,protocol,simulator);
-const controls=new ManualControls(game,scene,sound,()=>ui.mouseAimEnabled,()=>ui.reset());
+const controls=new ManualControls(game,scene,sound,()=>ui.mouseAimEnabled,()=>ui.reset(),delta=>protocol.fineAim(delta));
 
 // Public controller contract. Only the controller may mutate gameplay.
 window.motionPool=Object.freeze({
@@ -36,7 +36,7 @@ window.motionPool=Object.freeze({
   setControlMode:mode=>game.setControlMode(mode),
   getDiagnostics:()=>({ camera:scene.rig.mode,guideVisible:scene.guide.group.visible,cueVisible:scene.cue.group.visible,
     balls:game.physics.balls.map(b=>({number:b.number,pocketed:b.pocketed,x:b.body.position.x,y:b.body.position.y,z:b.body.position.z})),
-    webSocketOnline:ui.bridgeOnline,simulationOnline:ui.simOnline, lastProtocolResult:protocol.lastResult })
+    webSocketOnline:ui.bridgeOnline,simulationOnline:ui.simOnline, lastProtocolResult:protocol.lastResult, telemetry:structuredClone(protocol.telemetry), motionAim:protocol.motionAim.status, hardwareTrim:protocol.hardwareTrim, stroke:protocol.strokeStatus, lastStroke:protocol.lastStroke })
 });
 let previous=performance.now(),lastUI=0,lastSend=0,lastState='';
 function animate(now) {

@@ -6,17 +6,21 @@ Motion Pool is a standalone 3D single-player billiards practice game designed fo
 
 ![Motion Pool free observation view](game/docs/screenshots/03-free-view.jpg)
 
+## Reproduce on your computer
+
+**[Step-by-step installation and hardware guide (Windows/macOS)](REPRODUCE.md)**
+
 ## Computer-side prototype
 
 - A 9 ft pool table, sixteen numbered balls, six pockets, a 3D cue, three camera views and a shared planar physics engine.
 - Keyboard and mouse play without hardware, plus a local WebSocket controller and a separately labeled software simulator.
 - Keyboard fine aim: 0.25° per tap; 8°/s continuous after a 180 ms hold.
-- 18 automated tests passed, including collision, pockets, reset, duplicate shot rejection and fine-aim timing. Actual Chrome tests include breaking, scoring, mouse and keyboard input, cue-ball re-spotting and software WebSocket control.
+- 28 automated tests passed, including collision, pockets, reset, duplicate shot rejection and fine-aim timing. Actual Chrome tests include breaking, scoring, mouse and keyboard input, cue-ball re-spotting and software WebSocket control.
 
 [Game source and launch instructions](game/README.md) · [Controller contract](game/docs/INTEGRATION.md) · [Validation report](game/docs/VALIDATION.md)
 
-## Hardware integration status
+## Hardware integration status — independent Stage 2
 
-The team reports an existing StickS3 BMI270 + VL53L0X / ESP-NOW / ESP32 MiniKit / Sensor Lab pipeline at approximately 50 Hz. This game update did not reproduce those physical measurements or inspect the Windows serial bridge. The real sensor-to-game adapter, calibration, HID/serial ownership and HUB75 state feedback remain to be verified. Existing firmware and lab records were not modified.
+The teammate's original Windows Sensor Lab/ESP-NOW program was unavailable; an independent StickS3 USB telemetry firmware and PC bridge were developed. Real six-axis BMI270 samples and timestamps reached the game at approximately 48 Hz, with zero sequence gaps in the documented initial measured window. The original device was backed up before flashing. Relative aiming and persistent 0.25° A/D correction were verified live. An IMU-only short-stroke detector was calibrated with three recorded motions and is being validated in the running game. VL53L0X and wireless/HUB75 integration are still pending; no claim is made about actual distance, force, ESP-NOW frequency or physical radio performance.
 
-The screenshots and automated tests are software evidence; they are not confirmation of real motion-controller performance. Windows deployment is the next target-machine check.
+[Independent firmware and MP1/MP2 protocol](firmware/README.md) · [Task 1 measured USB bring-up](game/docs/PHASE2_TASK1.md) · [Task 2 aim](game/docs/PHASE2_TASK2.md) · [IMU stroke calibration](game/docs/PHASE2_STROKE.md)

@@ -7,12 +7,12 @@ A standalone single-player 3D pool practice game, designed as the computer-side 
 ## Quick start (Windows)
 
 1. Check that Node.js 22 LTS is installed (`node --version`).
-2. Extract the entire `game` folder into `C:\Users\ROG\Desktop\hsbi_sensors_actuators\Module08\`. If that directory already contains a game folder, back it up or rename it before extracting; do not merge blindly.
+2. Clone the repository or extract its ZIP to any writable location. If that directory already contains a game folder, back it up or rename it before extracting; do not merge blindly.
 3. Double-click `start-motion-pool.cmd`. It serves the prebuilt game and opens the default browser. No npm installation is required for the prebuilt version.
 4. Open the address printed in the window (normally http://127.0.0.1:8765/). If port 8765 is busy the server selects the next available port. Keep the server window open while playing. Use a current browser supporting WebGL 2.
 5. Optional desktop shortcut: run `create-desktop-shortcut.ps1` with PowerShell if local policy permits. It will not overwrite an existing Motion Pool shortcut. No system settings need to change.
 
-The Windows path is the intended installation destination. Development and browser validation were performed on macOS; Windows installation and hardware integration still require verification on the target machine.
+No fixed installation path is required. Development and browser validation were performed on macOS; Windows installation and hardware integration still require verification on the target machine.
 
 ## Development
 
@@ -62,6 +62,6 @@ All 15 targets must be pocketed to complete a practice session. Pocketing the wh
 
 ## Motion control
 
-The planned hardware path (reported by the project team) is StickS3 BMI270 + VL53L0X → ESP-NOW → ESP32 MiniKit → existing USB serial bridge/Sensor Lab → game-level WebSocket. Motion Pool currently implements the **game side only**. It also provides independent Simulation / Debug mode, which sends genuine WebSocket messages but does not claim real readings. The physical sensor fields remain N/A when no data is supplied. No sensor acceleration is treated as calibrated or measured impact force.
+The independent direct USB prototype is implemented: StickS3 BMI270 → MP1/MP2 serial → Python reader → Node WebSocket bridge → browser. Relative aiming and 0.25° trim were verified with live hardware. Revised IMU-only stroke detection and MP2 lock toggle are included. Wireless/ToF remain pending.
 
-See [INTEGRATION.md](docs/INTEGRATION.md) for the exact API, message formats, integration steps and safety checks. See [VALIDATION.md](docs/VALIDATION.md) for confirmed tests and outstanding target-machine checks.
+**[Complete reproduction guide for teammates](../REPRODUCE.md)** · [Firmware](../firmware/README.md) · [Protocol](docs/INTEGRATION.md) · [Stroke test evidence](docs/PHASE2_STROKE.md)

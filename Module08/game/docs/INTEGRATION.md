@@ -77,13 +77,25 @@ The shot ID is committed when the impulse is applied, not on acceptance of the a
 
 The state snapshot is sent when it changes (up to 10 updates per second); request responses also include acceptance/rejection reason. These are logical game outputs, not existing MiniKit commands.
 
-Optional telemetry message: send only known values, using accelerometer g, gyro degrees/s, ToF mm, observed receive rate Hz, motion angle degrees, normalized power %, and boolean ESP-NOW connection flag. Missing fields remain N/A. Example schema with only specified measured values:
+Optional telemetry message: send only known values, using accelerometer g, gyro degrees/s, ToF mm, observed receive rate Hz, motion angle degrees, normalized power %, and boolean ESP-NOW connection flag. Missing fields remain N/A. Optional `sensor_timestamp_ms` preserves a verified source clock in milliseconds (not necessarily Unix time). Optional `received_at_ms` is the PC receipt timestamp in Unix epoch milliseconds, rendered in UTC. Do not fabricate source timestamps or confuse the two clocks. Example schema with only specified measured values:
 
 ```json
 {"type":"telemetry","hz":50,"esp_now_connected":true}
 ```
 
 The 50 above is a format example, not injected telemetry.
+
+## Phase 2: telemetry-only adapter boundary
+
+`server/telemetry-forwarder.mjs` provides a Node.js `TelemetryForwarder` which can be called by the existing serial owner or a verified live-feed subscriber. It takes **normalized game-level samples**, not uninspected firmware or Sensor Lab packets. No COM port is opened. If the existing bridge is not Node.js, adapt its actual published feed or implement the same game WebSocket contract directly in its language after inspecting the source.
+
+- Call `start()` once, then `accept(sample)` on arrival of a new validated sample. The six `ax`, `ay`, `az` (g) and `gx`, `gy`, `gz` (deg/s) fields must be finite numbers. Optional `tof_mm`, `sensor_timestamp_ms`, and `esp_now_connected` must reflect actual verified source values. Unknown or invalid optional values are omitted.
+- This class asserts game-level connection only after a valid sample is received and sent to an open WebSocket. ESP-NOW status is only reported when explicitly known; an open WebSocket is not evidence of a wireless link.
+- PC receipt timestamp and arrival rate are measured at the adapter boundary; the rate is not set to the team-reported 50 Hz. No sample is replayed after reconnect. The default 1 s stale timeout clears the connection and game telemetry, and explicit source/radio loss calls `sourceOffline()` immediately. Stop with `stop()`.
+- The adapter sends only `connection` and `telemetry`; the browser interprets MP1 motion only after explicit calibration and aim lock. See [IMU-only stroke recognition](PHASE2_STROKE.md). The teammate-specific parser and unit mapping remain blocked pending inspection of its firmware and Sensor Lab. The independent USB-only MP1 firmware and parser are now available; see the [firmware README](../../firmware/README.md).
+- The game diagnostics (`window.motionPool.getDiagnostics().telemetry`) keep hardware and simulation samples separate. Select **StickS3 Controller** to see the telemetry panel automatically. Do not enable motion input until the hardware data and axes have been validated.
+
+See [Phase 2 bring-up record](PHASE2_TASK1.md) for measured USB telemetry and [relative aim validation](PHASE2_TASK2.md) for actual and replay-based orientation checks. ToF/ESP-NOW remain N/A in the independent USB-only build.
 
 ## Simulator and real hardware bring-up
 

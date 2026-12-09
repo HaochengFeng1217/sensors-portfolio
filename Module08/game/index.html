@@ -37,6 +37,7 @@
         </div>
         <div class="panel-section control-section"><p class="eyebrow">CONTROL MODE</p><label class="sr-only" for="mode">Control mode</label><select id="mode"><option value="keyboard">Keyboard &amp; Mouse</option><option value="sticks3">StickS3 Controller</option><option value="simulation">Simulation / Debug</option></select>
           <p class="mode-detail" id="mode-detail">Manual input · No hardware needed</p>
+          <div id="motion-calibration" class="hidden"><button id="motion-calibrate" class="secondary-btn">Calibrate aim</button><p class="debug-note" id="motion-calibration-status" role="status">Hold StickS3 still and calibrate</p><p class="debug-note" id="stroke-status" role="status">Lock aim to arm the next stroke</p></div>
           <label class="toggle"><input type="checkbox" id="aim-assist" checked><span class="switch"></span><span>Aim guide</span></label>
           <label class="toggle"><input type="checkbox" id="mouse-aim" checked><span class="switch"></span><span>Mouse aim (overhead &amp; cue)</span></label>
           <button id="reset" class="reset-btn">⟳ <span>Reset table</span></button>

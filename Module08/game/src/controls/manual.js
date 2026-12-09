@@ -11,8 +11,8 @@ export function heldAimDelta(previous, dt) {
 }
 
 export class ManualControls {
-  constructor(game, scene, sound, mouseAim, onReset) {
-    this.game=game;this.scene=scene;this.sound=sound;this.mouseAim=mouseAim;this.onReset=onReset;
+  constructor(game, scene, sound, mouseAim, onReset, fineAim = delta => game.setAimAngle(game.angle + delta)) {
+    this.game=game;this.scene=scene;this.sound=sound;this.mouseAim=mouseAim;this.onReset=onReset;this.fineAim=fineAim;
     this.pressed=new Set();this.dragging=false;this.aimHeldSeconds=0;
     const editable=target=>target instanceof HTMLElement && (['INPUT','SELECT','TEXTAREA'].includes(target.tagName)||target.isContentEditable);
     window.addEventListener('keydown',event=>{
@@ -23,12 +23,12 @@ export class ManualControls {
       event.preventDefault();
       if(code==='KeyC'&&!event.repeat){scene.rig.cycle();return;}
       if(code==='KeyR'&&!event.repeat){onReset();return;}
-      if(game.mode!==Modes.KEYBOARD)return;
+      if(game.mode!==Modes.KEYBOARD&&!(game.mode===Modes.HARDWARE&&['KeyA','KeyD'].includes(code)))return;
       this.sound.activate();
       if(code==='Space'&&!event.repeat){game.strike();return;}
       if((code==='KeyA'||code==='KeyD')&&!event.repeat&&!this.pressed.has(code)){
         // A quick tap always moves exactly one quarter of a degree.
-        game.setAimAngle(game.angle+(code==='KeyD'?1:-1)*AIM_TAP_DEG);
+        this.fineAim((code==='KeyD'?1:-1)*AIM_TAP_DEG);
         this.aimHeldSeconds=0;
       }
       this.pressed.add(code);
@@ -54,15 +54,15 @@ export class ManualControls {
     canvas.addEventListener('contextmenu',event=>event.preventDefault());
   }
   update(dt) {
-    if(this.game.mode!==Modes.KEYBOARD||!this.game.canAim){this.aimHeldSeconds=0;return;}
+    if(![Modes.KEYBOARD,Modes.HARDWARE].includes(this.game.mode)||!this.game.canAim){this.aimHeldSeconds=0;return;}
     const key=this.pressed;
     const turn=Number(key.has('KeyD'))-Number(key.has('KeyA'));
     const power=Number(key.has('KeyW'))-Number(key.has('KeyS'));
     if(turn){
       const delta=heldAimDelta(this.aimHeldSeconds,dt);
       this.aimHeldSeconds+=dt;
-      if(delta)this.game.setAimAngle(this.game.angle+turn*delta);
+      if(delta)this.fineAim(turn*delta);
     }else this.aimHeldSeconds=0;
-    if(power)this.game.setShotPower(Math.max(0,Math.min(100,this.game.power+power*35*dt)));
+    if(power&&this.game.mode===Modes.KEYBOARD)this.game.setShotPower(Math.max(0,Math.min(100,this.game.power+power*35*dt)));
   }
 }
