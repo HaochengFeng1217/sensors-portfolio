@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#11191a" />
+  <title>Motion Pool — Motion-controlled 3D billiards</title>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-ball" aria-hidden="true"><span>8</span></span><div><h1>MOTION POOL<span>.</span></h1><span class="brand-sub">HSBI · SENSORIK UND AKTORIK</span></div></div>
+      <div class="top-status"><span class="practice-label">SINGLE PLAYER <span> / </span> PRACTICE</span><div class="badge" id="hardware-status"><span class="dot"></span> Hardware offline</div><button id="mute" type="button" title="Toggle sound" aria-label="Mute sound" class="icon-btn sound-btn">♪ <span>Sound on</span></button></div>
+    </header>
+    <div class="game-layout">
+      <section class="table-panel" aria-label="Pool table">
+        <div class="viewport" id="viewport">
+          <div class="viewport-overlay"><div class="live-tag"><span></span><span id="game-state" aria-live="polite">AIMING</span></div><div class="table-size">9 FT <span>·</span> 2.54 × 1.27 M</div></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+          <div class="finished-overlay hidden" id="finished"><span class="finish-icon">✓</span><h2>Table cleared.</h2><p id="finish-copy">All 15 target balls pocketed.</p><button id="play-again" class="primary-btn">Play again ↗</button></div>
+          <div class="viewport-bottom"><div class="view-switch" aria-label="Camera view"><button data-camera="overhead" class="active">Overhead</button><button data-camera="cue">Cue view</button><button data-camera="orbit">Free view</button></div><span class="view-hint" id="view-hint">Drag to aim · Scroll to zoom</span></div>
+        </div>
+        <div class="table-footer"><div class="keyboard-guide"><span><kbd>A</kbd><kbd>D</kbd> Fine aim</span><span><kbd>W</kbd><kbd>S</kbd> Power</span><span><kbd class="space">Space</kbd> Strike</span><span><kbd>C</kbd> View</span><span><kbd>R</kbd> Reset</span></div><span class="build-label">LOCAL SIMULATION</span></div>
+      </section>
+      <aside class="command-panel">
+        <div class="panel-heading"><div><p class="eyebrow">SESSION</p><h2>Practice table</h2></div><span class="round-pill">8-BALL</span></div>
+        <div class="score-grid"><div><span>POCKETED</span><strong id="score">00</strong><small>of 15</small></div><div><span>REMAINING</span><strong id="remaining">15</strong><small>balls</small></div><div><span>SHOTS</span><strong id="shots">00</strong><small>played</small></div></div>
+        <div class="progress-track"><div id="progress-bar"></div></div>
+        <div class="ball-rack" id="ball-rack" aria-label="Ball progress"></div>
+        <div class="panel-section">
+          <div class="section-head"><p class="eyebrow">AIM & STRIKE</p><span class="mini-label" id="lock-indicator">UNLOCKED</span></div>
+          <div class="angle-row"><button id="aim-left" class="angle-button" aria-label="Aim left">‹</button><div><span class="measure-label">ANGLE</span><strong id="angle">0.00°</strong></div><button id="aim-right" class="angle-button" aria-label="Aim right">›</button></div>
+          <div class="power-head"><label for="power">Shot power</label><strong id="power-value">65%</strong></div><input id="power" class="power-slider" type="range" min="0" max="100" value="65" aria-label="Shot power" />
+          <div class="power-scale"><span>SOFT</span><span>BREAK</span></div>
+          <div class="pull-row"><label for="pullback">Pullback</label><span id="pullback-value">65 mm</span></div><input id="pullback" class="plain-slider" type="range" min="0" max="250" value="65" aria-label="Cue pullback in millimeters" />
+          <div class="action-row"><button id="lock-aim" class="secondary-btn">Lock aim</button><button id="strike" class="primary-btn">STRIKE <span>↗</span></button></div>
+        </div>
+        <div class="panel-section control-section"><p class="eyebrow">CONTROL MODE</p><label class="sr-only" for="mode">Control mode</label><select id="mode"><option value="keyboard">Keyboard &amp; Mouse</option><option value="sticks3">StickS3 Controller</option><option value="simulation">Simulation / Debug</option></select>
+          <p class="mode-detail" id="mode-detail">Manual input · No hardware needed</p>
+          <label class="toggle"><input type="checkbox" id="aim-assist" checked><span class="switch"></span><span>Aim guide</span></label>
+          <label class="toggle"><input type="checkbox" id="mouse-aim" checked><span class="switch"></span><span>Mouse aim (overhead &amp; cue)</span></label>
+          <button id="reset" class="reset-btn">⟳ <span>Reset table</span></button>
+        </div>
+        <details class="debug-section" id="debug"><summary><span>Sensor &amp; bridge diagnostics</span><span class="debug-dot" id="bridge-dot"></span></summary>
+          <p class="debug-note" id="bridge-label">WebSocket connecting…</p>
+          <dl class="telemetry" id="telemetry"></dl>
+          <div class="sim-panel hidden" id="sim-panel"><p class="eyebrow">SIMULATION · SOFTWARE ONLY</p><button id="sim-connect" class="secondary-btn">Connect simulator</button><div class="sim-inputs"><label>Angle (°)<input type="number" id="sim-angle" min="-360" max="360" value="0"></label><label>Power (%)<input type="number" id="sim-power" min="1" max="100" value="80"></label></div><div class="action-row"><button id="sim-aim" class="secondary-btn">Send aim</button><button id="sim-strike" class="primary-btn">Send strike</button></div><p id="sim-result" class="debug-note" aria-live="polite"></p></div>
+        </details>
+      </aside>
+    </div>
+    <footer class="app-footer"><span>MOTION POOL / MODULE 08</span><span>3D billiards · Local physics · Motion-ready</span><span>HSBI WINTER 2026/27</span></footer>
+  </main>
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

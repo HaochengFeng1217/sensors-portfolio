@@ -18,6 +18,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
 | [06 · Interactive installations](Module06/README.md) | HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
 | [07 · Motors and motion](Module07/README.md) | Servo, stepper and DC motor tests, ultrasonic hysteresis and a button interlock | [Reflection 7](Reflections/ref07.md) |
+| [08 · Final project](Module08/README.md) | Motion Pool 3D game, fine aiming, physics and WebSocket simulation; hardware integration pending | In progress |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
@@ -51,6 +52,8 @@ The portfolio contains local experiments and credited group evidence through Mod
 
 Module 7 records the motor bench, ultrasonic servo control and relay check. The powered lock and connectivity tests were handed over. Course-channel sharing has not been recorded.
 
+Module 8 now includes the computer-side Motion Pool prototype and software validation. Real StickS3 integration and target Windows verification remain in progress.
+
 ## Collaboration and methods
 
 - **Haocheng Feng** maintains this portfolio. [GitHub profile](https://github.com/HaochengFeng1217)
@@ -68,4 +71,4 @@ The live workbook may change. Local arrangements follow the course LMS or instru
 
 [Completeness review](PORTFOLIO-REVIEW.md) · [Reflection index](Reflections/README.md) · [Hardware inventory](Hardware/README.md) · [New module template](ModuleNN.md)
 
-*Last documentation update: 2 December 2026.*
+*Last documentation update: 9 December 2026.*

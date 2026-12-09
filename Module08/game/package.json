@@ -1,0 +1,25 @@
+{
+  "name": "motion-pool",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20.19.0"
+  },
+  "scripts": {
+    "dev": "vite --host 127.0.0.1",
+    "build": "vite build",
+    "preview": "vite preview --host 127.0.0.1",
+    "test": "node --test tests/*.test.js",
+    "simulate": "node server/simulate.mjs",
+    "start": "node server/serve.mjs --open"
+  },
+  "dependencies": {
+    "cannon-es": "0.20.0",
+    "three": "0.180.0",
+    "ws": "8.18.3"
+  },
+  "devDependencies": {
+    "vite": "6.4.1"
+  }
+}
