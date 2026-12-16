@@ -4,9 +4,21 @@
 
 We built a 3D pool game that maps M5StickS3 movements to aiming and strokes. Players can use a keyboard and mouse for practice or share one controller in a local two-player 8-ball match. USB is the demonstrated desktop setup. Direct Wi-Fi is an alternative input path that still needs a controlled reliability test.
 
-[Start the game](REPRODUCE.md) · [Measured results](#measured-results) · [Watch the Wi-Fi missed-stroke clip](docs/evidence/2026-12-16-wifi-missed-stroke.mp4) · [Read the evidence notes](docs/live-validation-2026-12-16.md)
+[Start the game](REPRODUCE.md) · [Watch two-player 8-ball](docs/evidence/2026-12-16-cyberpunk-8ball.mp4) · [Gameplay gallery](docs/gameplay.md) · [Measured results](#measured-results) · [Watch the Wi-Fi missed-stroke clip](docs/evidence/2026-12-16-wifi-missed-stroke.mp4) · [Read the evidence notes](docs/live-validation-2026-12-16.md)
 
-![The Motion Pool table and two-player scoreboard](game/docs/screenshots/07-cyberpunk-two-player.jpg)
+## How does a player know which ball to hit?
+
+[Watch the Cyberpunk match (19.2 s, silent MP4)](docs/evidence/2026-12-16-cyberpunk-8ball.mp4). Player 2 is on solids. As the aim moves, the game predicts which ball the cue ball will touch first.
+
+| 0:06 · The 8-ball is off limits | 0:08 · The 5-ball is a legal target |
+| --- | --- |
+| ![Red cross and wrong first contact for ball 8](docs/evidence/first-contact-wrong.jpg) | ![Check mark and legal first contact for ball 5](docs/evidence/first-contact-legal.jpg) |
+
+The prediction changes as the player aims. After shot 19, the game reports **wrong first contact** and gives Player 1 the next shot.
+
+[![The foul notice names the reason and the next player. Open the match video.](docs/evidence/2026-12-16-cyberpunk-8ball.jpg)](docs/evidence/2026-12-16-cyberpunk-8ball.mp4)
+
+[Compare an ordinary turn change with a foul in Safari](docs/gameplay.md). The gallery also shows Classic practice, three camera views and a separate Stroke Lab replay.
 
 ## Quick start
 
