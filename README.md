@@ -24,7 +24,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 | [05 · Light output](Module05/README.md) | LED fade, serial RGB control and eight-pixel strip power budget | [Reflection 5](Reflections/ref05.md) |
 | [06 · Interactive installations](Module06/README.md) | HUB75 panel, power and sound over UART | [Reflection 6](Reflections/ref06.md) |
 | [07 · Motors and motion](Module07/README.md) | Servo, stepper and DC motor tests, ultrasonic hysteresis and a button interlock | [Reflection 7](Reflections/ref07.md) |
-| [08 · Final project](Module08/README.md) | [Motion Pool](Module08/README.md) · StickS3 motion control, two-player 8-ball and USB/Wi-Fi measurements | In progress |
+| [08 · Final project](Module08/README.md) | [Motion Pool](Module08/README.md) · StickS3 motion control, two-player 8-ball and USB/Wi-Fi measurements | [Day 8](Reflections/ref08.md) · [Day 9](Reflections/ref09.md) |
 
 The module pages map learning goals to evidence and identify remaining work. Documentation coverage is not a claim that every experiment or competency is complete. [Current review and priorities](PORTFOLIO-REVIEW.md)
 
@@ -54,7 +54,7 @@ The module pages map learning goals to evidence and identify remaining work. Doc
 
 ## Current status
 
-The portfolio contains local experiments and credited group evidence through Module 7. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. Reflection 6 discusses the panel and UART results from the 25 November group lab led by Haocheng’s teammates. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
+The portfolio contains local experiments and credited group evidence through Module 8. Reflections 1–3 retain prompts for personal feedback and contributions; Reflection 4 is retrospective study following absence; Reflection 5 is a draft based on the LED session. Reflection 6 discusses the panel and UART results from the 25 November group lab led by Haocheng’s teammates. The fastest remaining evidence additions are a working-strip photograph/video and genuine peer-discussion notes. [Full review](PORTFOLIO-REVIEW.md#suggested-next-actions)
 
 Module 7 records the motor bench, ultrasonic servo control and relay check. The powered lock and connectivity tests were handed over. Course-channel sharing has not been recorded.
 

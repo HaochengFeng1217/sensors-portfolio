@@ -103,6 +103,8 @@ The published build passed 52 automated tests and the production build succeeded
 
 ## Scope and contribution
 
+**Engineering decisions** · [Day 8, USB and aiming](../Reflections/ref08.md) · [Day 9, missed strokes and testing](../Reflections/ref09.md)
+
 I built the browser game, the USB and Direct Wi-Fi bridges, and the tools for analyzing aim and strokes. I also implemented two-player feedback and documented the measurements. The team’s MiniKit / ESP-NOW / HUB75 path is separate from this build. A second sensor and a physical actuator were not verified in the direct-Mac setup.
 
 **Haocheng Feng** · Computer-side implementation, measurements and portfolio documentation, with AI assistance. [Back to portfolio](../README.md)

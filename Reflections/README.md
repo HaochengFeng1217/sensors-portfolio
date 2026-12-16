@@ -4,7 +4,7 @@
 
 Short reflections connect the laboratory evidence with what it means and what to improve next. The files retain the portfolio’s module-number mapping; one file does not necessarily represent one separately attended teaching block.
 
-| Module | Reflection | Current status |
+| Entry | Reflection | Current status |
 | --- | --- | --- |
 | 01 | [Foundations and measurement](ref01.md) | Draft · personal feedback and individual checks to add |
 | 02 | [Buses and I²C](ref02.md) | Draft · personal contributions and feedback to confirm |
@@ -13,6 +13,8 @@ Short reflections connect the laboratory evidence with what it means and what to
 | 05 | [LEDs and light output](ref05.md) | Draft · based on recorded hardware results |
 | 06 | [LED animation, sound and installations](ref06.md) | Group lab · 25 November 2026 |
 | 07 | [Motors, motion and connectivity](ref07.md) | Draft · motor bench, ultrasonic servo control and lock handover |
+| 08 | [Teaching the cue which way to turn](ref08.md) | Module 8 · USB bring-up and relative aiming |
+| 09 | [When the shot counter stayed at 04](ref09.md) | Module 8 · Gameplay and validation. Peer pitch notes pending. |
 
 ## Reading these drafts
 
