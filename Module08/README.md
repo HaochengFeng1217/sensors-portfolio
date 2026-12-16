@@ -6,6 +6,10 @@ We built a 3D pool game that maps M5StickS3 movements to aiming and strokes. Pla
 
 [Start the game](REPRODUCE.md) · [Watch two-player 8-ball](docs/evidence/2026-12-16-cyberpunk-8ball.mp4) · [Gameplay gallery](docs/gameplay.md) · [Measured results](#measured-results) · [Watch the Wi-Fi missed-stroke clip](docs/evidence/2026-12-16-wifi-missed-stroke.mp4) · [Read the evidence notes](docs/live-validation-2026-12-16.md)
 
+**[Watch the 70-second walkthrough](docs/evidence/motion-pool-walkthrough.mp4)** · [Video chapters](docs/gameplay.md#video-chapters)
+
+See the USB frame counter in Safari, why Direct Wi-Fi waits while USB is active, and how two different fouls change the turn.
+
 ## How does a player know which ball to hit?
 
 [Watch the Cyberpunk match (19.2 s, silent MP4)](docs/evidence/2026-12-16-cyberpunk-8ball.mp4). Player 2 is on solids. As the aim moves, the game predicts which ball the cue ball will touch first.
