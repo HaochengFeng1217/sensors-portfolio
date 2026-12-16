@@ -10,7 +10,7 @@ Experiments, code and learning reflections by **Haocheng Feng** · HSBI, Campus 
 
 [![Open the Motion Pool walkthrough. The Safari preview shows a keyboard break in two-player 8-ball.](Module08/docs/evidence/break-preview.gif)](Module08/docs/evidence/motion-pool-walkthrough.mp4)
 
-**[▶ Watch the walkthrough · 1:10](Module08/docs/evidence/motion-pool-walkthrough.mp4)**　 ·　 [Explore Module 08](Module08/README.md)　 ·　 [Review the measurements](Module08/README.md#measured-results)
+**[▶ Watch the walkthrough · 1:10](Module08/docs/evidence/motion-pool-walkthrough.mp4)**　 ·　 [Download slides (PPTX)](https://github.com/HaochengFeng1217/sensors-portfolio/raw/refs/heads/main/Module08/docs/MotionPool_HSBI_Module08.pptx)　 ·　 [Explore Module 08](Module08/README.md)　 ·　 [Review the measurements](Module08/README.md#measured-results)
 
 ## Modules
 
