@@ -2,17 +2,11 @@
 
 **HSBI Sensors & Actuators**　 /　 Module 08　 /　 Winter semester 2026/27
 
-## [📊 Final Project Slides (PPTX)](https://github.com/HaochengFeng1217/sensors-portfolio/raw/refs/heads/main/Module08/docs/MotionPool_HSBI_Module08.pptx)
-
-**[Download the Motion Pool presentation](https://github.com/HaochengFeng1217/sensors-portfolio/raw/refs/heads/main/Module08/docs/MotionPool_HSBI_Module08.pptx)** · 5 slides with English speaker notes
-
-[![Five slides covering Felix’s story, system architecture, aim measurements, a missed stroke and the revised detector](docs/evidence/slides-preview.jpg)](https://github.com/HaochengFeng1217/sensors-portfolio/raw/refs/heads/main/Module08/docs/MotionPool_HSBI_Module08.pptx)
-
 Aim with an M5StickS3, lock the angle, then pull back and push forward to take a shot. Practice on your own or pass the controller to a friend for a local game of 8-ball.
 
-[![Watch the full walkthrough. This preview shows a keyboard break in Safari with the Cyberpunk theme.](docs/evidence/break-preview.gif)](docs/evidence/motion-pool-walkthrough.mp4)
+**[▶ Watch the walkthrough · 1:10](docs/evidence/motion-pool-walkthrough.mp4)** · [Slides (PPTX)](https://github.com/HaochengFeng1217/sensors-portfolio/raw/refs/heads/main/Module08/docs/MotionPool_HSBI_Module08.pptx) · [Run locally](#quick-start) · [Measurements](#measured-results) · [Wi-Fi failure](#missed-stroke-over-wi-fi)
 
-**[▶ Watch the walkthrough · 1:10](docs/evidence/motion-pool-walkthrough.mp4)**　 ·　 [Run locally](#quick-start)　 ·　 [Measurements](#measured-results)　 ·　 [Wi-Fi failure](#missed-stroke-over-wi-fi)
+[![Watch the full walkthrough. This preview shows a keyboard break in Safari with the Cyberpunk theme.](docs/evidence/break-preview.gif)](docs/evidence/motion-pool-walkthrough.mp4)
 
 The preview shows a keyboard break in Safari. The [captioned video](docs/gameplay.md#video-chapters) also shows live USB input, the Wi-Fi waiting state and a separate player recording.
 
