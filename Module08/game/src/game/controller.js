@@ -5,7 +5,8 @@ import { MAX_PULLBACK_MM } from '../physics/config.js';
 
 export const States = Object.freeze({ AIMING: 'AIMING', READY: 'READY', BACKSWING: 'BACKSWING',
   STRIKING: 'STRIKING', BALLS_MOVING: 'BALLS_MOVING', FINISHED: 'FINISHED', FAULT: 'FAULT' });
-export const Modes = Object.freeze({ KEYBOARD: 'keyboard', HARDWARE: 'sticks3', SIMULATION: 'simulation' });
+export const Modes = Object.freeze({ KEYBOARD: 'keyboard', HARDWARE: 'sticks3', DIRECT_WIFI: 'sticks3-wifi', SENSOR_LAB: 'sensor-lab', SIMULATION: 'simulation' });
+export const stickTransport = mode => mode===Modes.HARDWARE?'usb':mode===Modes.DIRECT_WIFI?'wifi':null;
 export const normalizeAngle = angle => ((angle % 360) + 360) % 360;
 const validPower = power => Number.isFinite(power) && power >= 0 && power <= 100;
 const aimStates = new Set([States.AIMING, States.READY, States.BACKSWING]);
@@ -19,7 +20,8 @@ export class GameController {
     this.gameType=GameTypes.PRACTICE;
     this.match=new EightBallMatch();
     this.shotSerial=0;
-    this.connections = { hardware: false, simulation: false };
+    this.connections = { hardware: false, 'sensor-lab': false, simulation: false };
+    this.hardwareTransport = null;
     this.resetGame();
   }
   resetGame() {
@@ -39,14 +41,22 @@ export class GameController {
     return true;
   }
   get remainingNumbers(){return this.physics.active.map(ball=>ball.number).filter(n=>n>0);}
+  get firstContactTargets() {
+    return this.gameType===GameTypes.VERSUS&&this.canAim ? this.match.firstContactTargets(this.remainingNumbers) : null;
+  }
+
   setGameType(type){
     if(!Object.values(GameTypes).includes(type)||this.strikeAnimation||this.state===States.BALLS_MOVING)return false;
     if(type===this.gameType)return true;
     this.gameType=type;return this.resetGame();
   }
   setPlayerName(index,name){return this.match.rename(index,name);}
-  get connectionSource() { return this.mode === Modes.SIMULATION ? 'simulation' : 'hardware'; }
-  get remoteConnected() { return this.connections[this.connectionSource]; }
+  get connectionSource() { if (this.mode === Modes.SENSOR_LAB) return 'sensor-lab';
+    return this.mode === Modes.SIMULATION ? 'simulation' : 'hardware'; }
+  get remoteConnected() {
+    const transport=stickTransport(this.mode);
+    return this.connections[this.connectionSource]&&(!transport||transport===this.hardwareTransport);
+  }
   readyState() {
     return this.mode !== Modes.KEYBOARD && !this.remoteConnected ? States.FAULT : States.AIMING;
   }
@@ -95,15 +105,16 @@ export class GameController {
     this.strikeAnimation = { source, shotId, time: 0, initialPullbackMm, pullbackMm: this.pullbackMm, duration: 0.27, angle: this.angle, power, player:this.gameType===GameTypes.VERSUS?this.match.active:null };
     return true;
   }
-  setConnectionStatus(connected, source = 'hardware') {
+  setConnectionStatus(connected, source = 'hardware', transport = null) {
     if (!Object.hasOwn(this.connections, source)) return false;
     this.connections[source] = Boolean(connected);
+    if(source==='hardware')this.hardwareTransport=connected?(transport??this.hardwareTransport??'usb'):null;
     if (this.mode !== Modes.KEYBOARD && source === this.connectionSource) {
-      if (!connected && this.state !== States.BALLS_MOVING && this.state !== States.FINISHED) {
+      if (!this.remoteConnected && this.state !== States.BALLS_MOVING && this.state !== States.FINISHED) {
         this.strikeAnimation = null;
         this.locked = false;
         this.state = States.FAULT;
-      } else if (connected && this.state === States.FAULT) this.state = States.AIMING;
+      } else if (this.remoteConnected && this.state === States.FAULT) this.state = States.AIMING;
     }
     return true;
   }
@@ -186,6 +197,6 @@ export class GameController {
       score: 15 - this.physics.remaining, remaining_balls: this.physics.remaining,
       shot_id: this.lastShotId, shot_uid:this.lastShotUid, game_type:this.gameType,
       match:this.gameType===GameTypes.VERSUS?this.match.snapshot(this.remainingNumbers):null, scratch: this.scratch, mode: this.mode,
-      connected: this.connections.hardware, simulation_connected: this.connections.simulation };
+      connected: this.connections.hardware, sensor_lab_connected: this.connections['sensor-lab'], simulation_connected: this.connections.simulation };
   }
 }

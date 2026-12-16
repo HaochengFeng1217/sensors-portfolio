@@ -61,3 +61,20 @@ test('a touching object registers when the next shot travels into it', () => {
   assert.equal(events.filter(e=>e.type==='cue_contact').length,1);
   assert.equal(events.find(e=>e.type==='cue_contact').number,1);
 });
+
+test('first-contact targets follow assignment, a foul handoff, and eligibility for the eight', () => {
+  const open=new EightBallMatch();
+  assert.equal(open.snapshot(rack).firstContactTargets,null);
+  const match=assigned();
+  const remaining=[3,4,8,9,10];
+  assert.deepEqual(match.snapshot(remaining).firstContactTargets,[3,4]);
+  assert.ok(match.begin(remaining,3));
+  assert.equal(match.snapshot(remaining).firstContactTargets,null);
+  match.event({type:'cue_contact',number:9});
+  const result=match.complete();
+  assert.match(result.foul,/wrong first contact/);
+  assert.equal(result.active,1);
+  assert.deepEqual(match.snapshot(remaining).firstContactTargets,[9,10]);
+  assert.deepEqual(match.snapshot([3,4,8]).firstContactTargets,[8]);
+  assert.match(fire(match,{first:3,remaining:[3,4,8]}).foul,/contact the 8-ball first/);
+});

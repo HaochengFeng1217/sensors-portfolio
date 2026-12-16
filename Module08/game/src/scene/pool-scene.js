@@ -119,7 +119,7 @@ export class PoolScene {
     return game.setAimAngle(Math.atan2(dz,dx)*180/Math.PI);
   }
   render(game,dt,guide) {
-    this.balls.sync(game.physics.balls);this.cue.sync(game);this.guide.sync(game,guide);this.rig.update(game,dt);
+    this.balls.sync(game.physics.balls);this.cue.sync(game);this.guide.sync(game,guide,game.firstContactTargets);this.rig.update(game,dt);
     this.effects.update(dt);this.renderer.render(this.scene,this.camera);
   }
 }

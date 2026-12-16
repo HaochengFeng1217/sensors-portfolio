@@ -69,3 +69,28 @@
 .lab-heading small,.stroke-lab summary small{color:var(--muted);font-size:11px}
 .lab-note,#cal-progress,#cal-instructions{font-size:12px;line-height:1.55;color:var(--muted)}
 @media(max-width:755px){.lab-layout{grid-template-columns:1fr}.lab-layout section+section{border-left:0;border-top:1px solid var(--line)}}
+
+#wireless-panel { margin: 12px 0; }
+#wireless-panel label { font-size: 11px; color: var(--muted); }
+.wireless-form { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+.wireless-form input { flex: 1 1 135px; min-width: 0; }
+.wireless-form input, .wireless-settings input[type="number"] {
+  border: 1px solid var(--line); border-radius: 5px; background: var(--panel);
+  color: inherit; padding: 5px; width: 100%; font-size: 11px;
+}
+.wireless-settings { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.wireless-wide { grid-column: 1/-1; }
+
+.first-contact-rule,.first-contact-aim{font-size:11px;font-weight:700;line-height:1.45;margin:7px 0 0}
+.first-contact-rule{color:#c3d5ca}
+.first-contact-aim[data-allowed="true"]{color:#a7f4ba}
+.first-contact-aim[data-allowed="false"]{color:#ffac98}
+.mini-ball[data-contact="allowed"],.mini-ball[data-contact="blocked"]{position:relative}
+.mini-ball[data-contact="allowed"]{outline:2px solid #8ce8a9;outline-offset:1px}
+.mini-ball[data-contact="blocked"]{outline:1px dashed #f58b76;outline-offset:1px}
+.foul-popup{position:absolute;z-index:12;top:21%;left:50%;transform:translateX(-50%);width:min(360px,calc(100% - 28px));display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding:17px 18px;border:1px solid #f68070;border-inline-start:5px solid #ff8170;border-radius:10px;background:#321d24;color:#fff4ed;box-shadow:0 10px 28px #08080bbd;box-sizing:border-box}
+.foul-popup[hidden]{display:none}
+.foul-popup strong{display:block;color:#ffab97;font-size:13px;font-weight:800;letter-spacing:.08em}
+.foul-popup p{margin:5px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}
+.foul-popup p:last-child{font-size:17px;font-weight:750}
+.foul-popup button{flex:none;padding:0 5px;border:0;border-radius:3px;background:transparent;color:inherit;font-size:22px;line-height:1;cursor:pointer}

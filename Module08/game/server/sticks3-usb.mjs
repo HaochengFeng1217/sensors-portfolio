@@ -18,8 +18,17 @@ const dir = resolve(values['log-dir']);
 mkdirSync(dir, { recursive: true });
 const log = resolve(dir, `sticks3-usb-${new Date().toISOString().replace(/[:.]/g, '-')}.ndjson`);
 const recording = createWriteStream(log, { flags: 'wx' });
+const reportToParent = (type, fields = {}) => {
+  if (process.connected) process.send({ type, ...fields });
+};
 console.log(`Recording real USB input: ${log}`);
-const forwarder = new TelemetryForwarder({ url: values.ws, onStatus: s => console.log(`Motion Pool: ${s}`) });
+reportToParent('capture', { file: log });
+const forwarder = new TelemetryForwarder({ url: values.ws, transport: 'usb', onStatus: status => {
+  console.log(`Motion Pool: ${status}`);
+  if (status === 'live_samples') reportToParent('live');
+  if (['source_offline','bridge_offline'].includes(status)) reportToParent('offline');
+  if (status === 'controller_replaced') stop();
+} });
 forwarder.start();
 const child = spawn(values.python, ['-u', fileURLToPath(new URL('./serial-source.py', import.meta.url)), values.port], { stdio: ['ignore','pipe','inherit'] });
 const lines = readline.createInterface({ input: child.stdout, crlfDelay: Infinity });
@@ -41,10 +50,12 @@ lines.on('line', line => {
   lastSeq = sample.sequence; lastDeviceTime = sample.sensor_timestamp_ms;
   count++; reportCount++;
   record({ received_at_ms, raw: line, valid: true, ...sample });
-  forwarder.accept(sample);
+  forwarder.accept({...sample,valid_frames:count});
   const now = performance.now();
   if (now - lastReport >= 1000) {
-    console.log(`${count} real frames | ${(reportCount * 1000 / (now - lastReport)).toFixed(1)} Hz | AX ${sample.ax.toFixed(3)} AY ${sample.ay.toFixed(3)} AZ ${sample.az.toFixed(3)} | invalid ${invalid}`);
+    const hz = reportCount * 1000 / (now - lastReport);
+    reportToParent('stats', { frames: count, hz });
+    console.log(`${count} real frames | ${hz.toFixed(1)} Hz | AX ${sample.ax.toFixed(3)} AY ${sample.ay.toFixed(3)} AZ ${sample.az.toFixed(3)} | invalid ${invalid}`);
     lastReport = now; reportCount = 0;
   }
 });
@@ -56,9 +67,11 @@ function stop(code = 0) {
   recording.end();
   console.log(`Stopped: ${count} valid frames, ${invalid} invalid frames; elapsed ${(performance.now()-start).toFixed(0)} ms.`);
   process.exitCode = code;
+  if (process.connected) process.disconnect();
 }
 recording.on('error', error => { console.error(error.message); stop(1); });
 child.on('error', error => { console.error(error.message); stop(1); });
 child.on('exit', code => stop(code ?? 0));
+process.once('disconnect', () => stop());
 process.on('SIGINT', () => stop());
 process.on('SIGTERM', () => stop());

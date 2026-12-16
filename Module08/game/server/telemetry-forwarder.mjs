@@ -10,7 +10,7 @@ const finite = value => typeof value === 'number' && Number.isFinite(value);
 
 export class TelemetryForwarder {
   constructor({ url = 'ws://127.0.0.1:8765/motion-pool?role=controller',
-    staleMs = 1000, reconnectMs = 1500, onStatus = () => {} } = {}) {
+    transport = null, staleMs = 1000, reconnectMs = 1500, onStatus = () => {} } = {}) {
     const endpoint = new URL(url);
     if (endpoint.protocol !== 'ws:' || endpoint.hostname !== '127.0.0.1' ||
         endpoint.pathname !== '/motion-pool' || endpoint.searchParams.get('role') !== 'controller') {
@@ -19,7 +19,7 @@ export class TelemetryForwarder {
     if (!finite(staleMs) || staleMs < 100 || !finite(reconnectMs) || reconnectMs < 100) {
       throw new Error('Invalid timeout');
     }
-    Object.assign(this, { url, staleMs, reconnectMs, onStatus });
+    Object.assign(this, { url, transport, staleMs, reconnectMs, onStatus });
     this.socket = null;
     this.running = false;
     this.connected = false;
@@ -70,6 +70,8 @@ export class TelemetryForwarder {
     this.arrivals = this.arrivals.filter(t => now - t <= 1000).slice(-2000);
     const telemetry = { type: 'telemetry', received_at_ms: Date.now() };
     for (const key of axes) telemetry[key] = sample[key];
+    if (['usb', 'wifi'].includes(this.transport)) telemetry.transport = this.transport;
+    if (Number.isSafeInteger(sample.valid_frames) && sample.valid_frames > 0) telemetry.valid_frames = sample.valid_frames;
     if (Number.isInteger(sample.button_presses) && sample.button_presses >= 0 && sample.button_presses <= 0xffffffff) telemetry.button_presses = sample.button_presses;
     if (finite(sample.tof_mm) && sample.tof_mm >= 0) telemetry.tof_mm = sample.tof_mm;
     if (finite(sample.sensor_timestamp_ms) && sample.sensor_timestamp_ms >= 0 &&

@@ -4,12 +4,14 @@ import { fileURLToPath } from 'node:url';
 import { createReadStream, statSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { attachBridge } from './bridge.mjs';
+import { createControllerControl } from './controller-control.mjs';
 
 const root = fileURLToPath(new URL('../dist/', import.meta.url));
 const types = {'.html':'text/html; charset=utf-8','.js':'text/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.png':'image/png','.svg':'image/svg+xml','.json':'application/json'};
 const server=http.createServer((req,res)=>{
   try {
     const url=new URL(req.url,'http://localhost');
+    if (controllerControl(req,res,url.pathname)) return;
     const requested=decodeURIComponent(url.pathname==='/'?'/index.html':url.pathname);
     const file=path.resolve(root,`.${requested}`);
     if(!file.startsWith(root)||!statSync(file).isFile())throw new Error('not found');
@@ -17,7 +19,12 @@ const server=http.createServer((req,res)=>{
     createReadStream(file).pipe(res);
   } catch {res.writeHead(404);res.end('Not found');}
 });
-attachBridge(server);
+let hardwarePresent = false;
+attachBridge(server, { onHardwarePresence: present => { hardwarePresent = present; } });
+const controllerControl = createControllerControl(server, {
+  logDir: process.env.MOTION_POOL_CAPTURE_DIR || path.resolve(root, '../../measurements'),
+  hasHardwareController: () => hardwarePresent
+});
 let port=Number(process.env.MOTION_POOL_PORT??8765);
 server.on('error',error=>{if(error.code==='EADDRINUSE'&&port<65535){port++;server.listen(port,'127.0.0.1');}else{console.error(error);process.exitCode=1;}});
 server.on('listening',()=>{

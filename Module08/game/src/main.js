@@ -5,6 +5,7 @@ import { GameSocket,DebugSimulator } from './communication/socket.js';
 import { PoolScene } from './scene/pool-scene.js';
 import { ManualControls } from './controls/manual.js';
 import { GameUI } from './ui/interface.js';
+import { ControllerPanel } from './ui/controller-panel.js';
 import { PoolSound } from './audio/sound.js';
 
 const sound=new PoolSound();
@@ -21,6 +22,7 @@ catch(error) {
   throw error;
 }
 ui=new GameUI(game,scene,sound,protocol,simulator);
+const controllerPanels=['usb','wifi'].map(transport=>new ControllerPanel(game,transport));
 const controls=new ManualControls(game,scene,sound,()=>ui.mouseAimEnabled,()=>ui.reset(),delta=>protocol.fineAim(delta));
 
 // Public controller contract. Only the controller may mutate gameplay.
@@ -42,7 +44,7 @@ function animate(now) {
   const dt=Math.min((now-previous)/1000,.1);previous=now;
   controls.update(dt);game.update(dt);
   scene.render(game,dt,ui.aimGuideEnabled);
-  if(now-lastUI>70){ui.refresh();lastUI=now;}
+  if(now-lastUI>70){ui.refresh();for(const panel of controllerPanels)panel.refresh();lastUI=now;}
   if(now-lastSend>100){
     const state=JSON.stringify({type:'game_state',...game.getGameState()});
     if(state!==lastState){socket.send(JSON.parse(state));lastState=state;}

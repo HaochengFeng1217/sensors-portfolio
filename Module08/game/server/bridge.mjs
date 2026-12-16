@@ -4,7 +4,7 @@ try { wsModule = await import('ws'); }
 catch { wsModule = await import('../vendor/ws/wrapper.mjs'); }
 const { WebSocketServer, WebSocket } = wsModule;
 
-export function attachBridge(server) {
+export function attachBridge(server, { onHardwarePresence = () => {} } = {}) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 32768 });
   const games = new Set();
   const controllers = new Map();
@@ -41,6 +41,7 @@ export function attachBridge(server) {
     const old = controllers.get(source);
     if (old) old.close(1000, 'Replaced by another controller');
     controllers.set(source, ws);
+    if (source === 'hardware') onHardwarePresence(true);
     states.set(source, false);
     forward(source, { type: 'connection', connected: false });
     if(lastGameState) send(ws, lastGameState);
@@ -55,6 +56,7 @@ export function attachBridge(server) {
     ws.on('close', () => {
       if (controllers.get(source) !== ws) return;
       controllers.delete(source);states.set(source,false);
+      if (source === 'hardware') onHardwarePresence(false);
       forward(source,{type:'connection', connected:false});
     });
   });

@@ -37,3 +37,24 @@ test('last ball transitions to FINISHED, reset restarts',()=>{
  const g=new GameController();for(const b of g.physics.balls.slice(1)){b.pocketed=true;g.physics.world.removeBody(b.body);}
  assert.ok(g.strike(1));animate(g,5);assert.equal(g.state,States.FINISHED);assert.equal(g.strike(70),false);g.resetGame();assert.equal(g.state,States.AIMING);
 });
+
+test('USB and direct Wi-Fi modes take input only from their selected transport', () => {
+  const game=new GameController(), protocol=new GameProtocol(game);
+  game.setControlMode(Modes.HARDWARE);
+  protocol.receive({type:'connection',connected:true},'hardware');
+  const telemetry={type:'telemetry',ax:0,ay:0,az:1,gx:0,gy:0,gz:0};
+  assert.ok(protocol.receive({...telemetry,transport:'usb'},'hardware').ok);
+  assert.equal(game.remoteConnected,true);
+  game.setControlMode(Modes.DIRECT_WIFI);
+  assert.equal(game.state,States.FAULT);
+  assert.equal(protocol.receive({...telemetry,transport:'usb'},'hardware').reason,'wrong_transport');
+  assert.equal(protocol.startMotionCalibration(),false);
+  protocol.receive({type:'connection',connected:false},'hardware');
+  protocol.receive({type:'connection',connected:true},'hardware');
+  assert.ok(protocol.receive({...telemetry,transport:'wifi'},'hardware').ok);
+  assert.equal(game.state,States.AIMING);
+  assert.ok(protocol.startMotionCalibration());
+  game.setControlMode(Modes.HARDWARE);
+  assert.equal(game.state,States.FAULT);
+  assert.equal(protocol.receive({...telemetry,transport:'wifi'},'hardware').reason,'wrong_transport');
+});

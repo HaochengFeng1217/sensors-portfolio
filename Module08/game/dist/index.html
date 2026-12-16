@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#11191a" />
   <title>Motion Pool — Motion-controlled 3D billiards</title>
-  <script type="module" crossorigin src="/assets/index-D6YkiLL3.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-L0BrkOIX.css">
+  <script type="module" crossorigin src="/assets/index-B9y0EwBN.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CCFlarc7.css">
 </head>
 <body>
   <main class="app-shell">
@@ -26,6 +26,10 @@
         <div class="viewport" id="viewport">
           <div class="viewport-overlay"><div class="live-tag"><span></span><span id="game-state" aria-live="polite">AIMING</span></div><div class="table-size">9 FT <span>·</span> 2.54 × 1.27 M</div></div>
           <div class="feedback" id="feedback" aria-live="polite"></div>
+          <aside class="foul-popup" id="foul-popup" hidden>
+            <div role="alert"><strong>FOUL · TURN PASSES</strong><p id="foul-reason"></p><p id="foul-next"></p></div>
+            <button type="button" id="dismiss-foul" aria-label="Dismiss foul notice">×</button>
+          </aside>
           <div class="finished-overlay hidden" id="finished"><span class="finish-icon">✓</span><h2 id="finish-title">Table cleared.</h2><p id="finish-copy">All 15 target balls pocketed.</p><button id="play-again" class="primary-btn">Play again ↗</button></div>
           <div class="viewport-bottom"><div class="view-switch" aria-label="Camera view"><button data-camera="overhead" class="active">Overhead</button><button data-camera="cue">Cue view</button><button data-camera="orbit">Free view</button></div><span class="view-hint" id="view-hint">Drag to aim · Scroll to zoom</span></div>
         </div>
@@ -40,6 +44,8 @@
             <div class="player-card" id="player-card-1"><div class="player-top"><span class="player-symbol">02</span><span id="player-active-1" class="player-active">WAITING</span></div><input id="player-name-1" class="player-name" aria-label="Player 2 name" maxlength="24" value="Player 2"><div class="player-group" id="player-group-1">Open table</div><div class="player-count" id="player-count-1">— <small> / 7</small></div><div class="player-stats" id="player-stats-1">0 shots · 0 fouls</div></div>
           </div>
           <p id="match-feedback" class="match-feedback" role="status">Player 1 breaks · table open.</p>
+          <p id="first-contact-rule" class="first-contact-rule" hidden></p>
+          <p id="first-contact-aim" class="first-contact-aim" hidden></p>
           <details class="rule-note"><summary>Local 8-ball rules</summary><p>Break stays open; a black 8 on the break is re-spotted. First legal non-break pocket assigns solids (1–7) or stripes (9–15). Contact your own group first; pocket one to continue. Miss, scratch or wrong first contact passes the turn. A scratched cue ball is safely re-spotted. Other balls stay in place. Pocket the 8 only after clearing your group in an earlier shot. Early 8 or a foul on the 8 loses. No call-pocket, ball-in-hand placement or rail-count requirement.</p></details>
         </section>
         <div class="score-grid"><div><span>POCKETED</span><strong id="score">00</strong><small>of 15</small></div><div><span>REMAINING</span><strong id="remaining">15</strong><small>balls</small></div><div><span>SHOTS</span><strong id="shots">00</strong><small>played</small></div></div>
@@ -53,8 +59,20 @@
           <div class="pull-row"><label for="pullback">Pullback</label><span id="pullback-value">65 mm</span></div><input id="pullback" class="plain-slider" type="range" min="0" max="250" value="65" aria-label="Cue pullback in millimeters" />
           <div class="action-row"><button id="lock-aim" class="secondary-btn">Lock aim</button><button id="strike" class="primary-btn">STRIKE <span>↗</span></button></div>
         </div>
-        <div class="panel-section control-section"><p class="eyebrow">CONTROL MODE</p><label class="sr-only" for="mode">Control mode</label><select id="mode"><option value="keyboard">Keyboard &amp; Mouse</option><option value="sticks3">StickS3 Controller</option><option value="simulation">Simulation / Debug</option></select>
+        <div class="panel-section control-section"><p class="eyebrow">CONTROL MODE</p><label class="sr-only" for="mode">Control mode</label><select id="mode"><option value="keyboard">Keyboard &amp; Mouse</option><option value="sticks3">StickS3 · USB</option><option value="sticks3-wifi">StickS3 · Direct Wi-Fi</option><option value="simulation">Simulation / Debug</option></select>
           <p class="mode-detail" id="mode-detail">Manual input · No hardware needed</p>
+          <details id="direct-usb-panel" hidden>
+            <summary>USB</summary>
+            <p class="debug-note">Plug StickS3 into this Mac with a USB data cable.</p>
+            <button type="button" class="secondary-btn" id="direct-usb-toggle" disabled>Connect USB</button>
+            <p class="debug-note" id="direct-usb-status" role="status">Checking local bridge…</p>
+          </details>
+          <details id="direct-wifi-panel" hidden>
+            <summary>Direct Wi-Fi</summary>
+            <p class="debug-note">Join MotionPool-S3 in your Mac’s Wi-Fi menu, then connect here.</p>
+            <button type="button" class="secondary-btn" id="direct-wifi-toggle" disabled>Connect Wi-Fi</button>
+            <p class="debug-note" id="direct-wifi-status" role="status">Checking local bridge…</p>
+          </details>
           <div id="motion-calibration" class="hidden"><button id="motion-calibrate" class="secondary-btn">Calibrate aim</button><p class="debug-note" id="motion-calibration-status" role="status">Hold StickS3 still and calibrate</p><p class="debug-note" id="stroke-status" role="status">Lock aim to arm the next stroke</p><p class="debug-note" id="button-status"></p></div>
           <label class="toggle"><input type="checkbox" id="aim-assist" checked><span class="switch"></span><span>Aim guide</span></label>
           <label class="toggle"><input type="checkbox" id="mouse-aim" checked><span class="switch"></span><span>Mouse aim (overhead &amp; cue)</span></label>

@@ -1,4 +1,4 @@
-import { Modes, normalizeAngle } from '../game/controller.js';
+import { Modes, normalizeAngle, stickTransport } from '../game/controller.js';
 import { RelativeImuAim } from '../controls/motion-aim.js';
 import { ImuStrokeDetector } from '../controls/imu-stroke.js';
 import { StrokeCalibration } from '../controls/stroke-calibration.js';
@@ -6,7 +6,8 @@ import { DEFAULT_PROFILE, normalizeProfile, SENSITIVITY, validateProfile } from 
 import { MAX_PULLBACK_MM } from '../physics/config.js';
 const range = (v, min, max) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
 const angleValid = value => range(value, -360, 360);
-const modeFor = source => source === 'simulation' ? Modes.SIMULATION : Modes.HARDWARE;
+const matchesMode = (mode, source) => source==='simulation'?mode===Modes.SIMULATION:Boolean(stickTransport(mode));
+const transportOf = message => ['usb','wifi'].includes(message.transport)?message.transport:null;
 
 export class GameProtocol {
   constructor(game) {
@@ -18,7 +19,7 @@ export class GameProtocol {
     this.hardwareTrim = 0;
     this.strokeProfile=normalizeProfile(DEFAULT_PROFILE);
     this.sensitivity='normal';
-    this.stroke = new ImuStrokeDetector(this.strokeProfile,this.sensitivity);
+    this.stroke = new ImuStrokeDetector(this.strokeProfile,this.sensitivity,{fastThrust:true});
     this.strokeCalibration=new StrokeCalibration();
     this.strokeTrace=[];this.lastStrokeSample=null;this.lastAimShotUid=game.lastShotUid;
     this.lastHardwareMs=null;
@@ -38,7 +39,7 @@ export class GameProtocol {
     this.strokeProfile=normalizeProfile(profile);this.sensitivity=sensitivity;this.stroke.configure(this.strokeProfile,sensitivity);this.strokeArmed=false;return true;
   }
   startStrokeCalibration(){
-    if(this.game.mode!==Modes.HARDWARE||!this.game.connections.hardware||!this.game.canAim||this.game.locked||this.motionAim.state!=='tracking')return false;
+    if(!stickTransport(this.game.mode)||!this.game.remoteConnected||!this.game.canAim||this.game.locked||this.motionAim.state!=='tracking')return false;
     this.strokeCalibration.start();this.strokeArmed=false;this.stroke.reset();this.strokeTrace=[];return true;
   }
   endStrokeCalibration(reason){
@@ -53,7 +54,7 @@ export class GameProtocol {
     return this.configureStroke(profile,this.sensitivity);
   }
   toggleHardwareLock(){
-    if(this.game.mode!==Modes.HARDWARE||!this.game.connections.hardware)return {ok:false,reason:'Select connected StickS3 Controller'};
+    if(!stickTransport(this.game.mode)||!this.game.remoteConnected)return {ok:false,reason:'Select connected StickS3 Controller'};
     if(!this.game.canAim)return {ok:false,reason:'Ignored: balls moving'};
     if(this.strokeCalibration.active)return {ok:false,reason:'Ignored: stroke calibration in progress'};
     if(this.motionAim.state!=='tracking')return {ok:false,reason:'Calibrate aim first'};
@@ -65,7 +66,7 @@ export class GameProtocol {
     return {ok:true,reason:this.game.locked?'Button: aim locked':'Button: aim unlocked'};
   }
   startMotionCalibration() {
-    if (this.strokeCalibration.active || this.game.mode !== Modes.HARDWARE || !this.game.connections.hardware || !this.game.canAim || this.game.locked) return false;
+    if (this.strokeCalibration.active || !stickTransport(this.game.mode) || !this.game.remoteConnected || !this.game.canAim || this.game.locked) return false;
     this.strokeCalibration.cancel();this.lastAimShotUid=this.game.lastShotUid;
     this.hardwareTrim = 0;
     this.motionAim.start(this.game.angle);
@@ -73,7 +74,7 @@ export class GameProtocol {
   }
   fineAim(delta) {
     if (this.strokeCalibration.active || !this.game.canAim || this.game.locked || !Number.isFinite(delta)) return false;
-    if (this.game.mode === Modes.HARDWARE && this.game.connections.hardware) {
+    if (stickTransport(this.game.mode) && this.game.remoteConnected) {
       if (!this.game.setAimAngle(this.game.angle + delta)) return false;
       if (['tracking','calibrating'].includes(this.motionAim.state)) this.hardwareTrim += delta;
       return true;
@@ -81,15 +82,15 @@ export class GameProtocol {
     return this.game.mode === Modes.KEYBOARD && this.game.setAimAngle(this.game.angle + delta);
   }
   get strokeStatus() {
-    if (this.game.mode !== Modes.HARDWARE) return null;
+    if (!stickTransport(this.game.mode)) return null;
     if(this.strokeCalibration.active)return {phase:'CALIBRATION',reason:'Stroke Lab active · gameplay strikes disabled'};
     if (!this.game.canAim) return {phase:'BUSY',reason:'Wait until all balls stop'};
     if (!this.game.locked) return {phase:'AIMING',reason:'Lock aim to arm the next stroke'};
     return this.stroke.status;
   }
   processStroke(sample,input=this.motionAim.linearAcceleration(sample)) {
-    if (!this.game.connections.hardware||this.strokeCalibration.active) return null;
-    if (this.game.mode!==Modes.HARDWARE||!this.game.canAim||!this.game.locked||this.motionAim.state!=='tracking') {
+    if (!this.game.remoteConnected||this.strokeCalibration.active) return null;
+    if (!stickTransport(this.game.mode)||!this.game.canAim||!this.game.locked||this.motionAim.state!=='tracking') {
       if(this.strokeArmed){this.stroke.reset();this.strokeArmed=false;}
       return null;
     }
@@ -107,7 +108,7 @@ export class GameProtocol {
     if (!message || typeof message !== 'object' || Array.isArray(message)) return this.result(false, 'invalid_message');
     if (message.type === 'connection') {
       if (typeof message.connected !== 'boolean') return this.result(false, 'invalid_connection');
-      this.game.setConnectionStatus(message.connected, source);
+      this.game.setConnectionStatus(message.connected, source, transportOf(message));
       if (!message.connected) {
         this.telemetry[source] = null;
         if (source === 'hardware') { this.resetMotionAim(); this.buttonCounter = null; this.lastHardwareMs=null;this.buttonFeedback = 'Disconnected'; }
@@ -120,6 +121,19 @@ export class GameProtocol {
       for (const field of ['ax', 'ay', 'az', 'gx', 'gy', 'gz', 'tof_mm', 'hz', 'angle_deg', 'power']) {
         if (typeof message[field] === 'number' && Number.isFinite(message[field])) next[field] = message[field];
       }
+      if(source==='hardware'){
+        const transport=transportOf(message);
+        if(transport&&transport!==this.game.hardwareTransport){
+          this.game.setConnectionStatus(true,source,transport);
+          this.resetMotionAim();this.buttonCounter=null;this.lastHardwareMs=null;
+        }
+        if(stickTransport(this.game.mode)&&!this.game.remoteConnected){
+          this.telemetry.hardware=null;
+          return this.result(false,'wrong_transport');
+        }
+        if(transport)next.transport=transport;
+      }
+      if (source === 'hardware' && Number.isSafeInteger(message.valid_frames) && message.valid_frames > 0) next.valid_frames = message.valid_frames;
       // Timestamps are optional; retain their declared clock domains independently.
       if (range(message.sensor_timestamp_ms, 0, Number.MAX_SAFE_INTEGER)) next.sensor_timestamp_ms = message.sensor_timestamp_ms;
       if (range(message.received_at_ms, 0, 8.64e15)) next.received_at_ms = message.received_at_ms;
@@ -130,13 +144,13 @@ export class GameProtocol {
         if(dt<0||dt>150){
           this.buttonCounter=null;this.buttonFeedback='Timing gap · recalibrate aim';
           this.resetMotionAim();this.motionAim.reason='Sensor timing interrupted; recalibrate';
-          if(this.game.mode===Modes.HARDWARE&&this.game.canAim&&this.game.locked){this.game.unlockAim();this.game.setPullback(0);}
+          if(stickTransport(this.game.mode)&&this.game.canAim&&this.game.locked){this.game.unlockAim();this.game.setPullback(0);}
         }
       }
       let strokeInput=null;
       const capturing=this.strokeCalibration.phase==='capturing';
       const trialCount=capturing?this.strokeCalibration.total:0;
-      if (source === 'hardware' && this.game.mode === Modes.HARDWARE) {
+      if (source === 'hardware' && stickTransport(this.game.mode)) {
         const angle = this.motionAim.update(next);
         if (angle !== null) {
           // Re-anchor after the balls settle: the gesture itself cannot move the next aim.
@@ -184,7 +198,7 @@ export class GameProtocol {
         angleValid(message.angle_deg)&&range(message.power,1,100))this.latestIds.hardware=Math.max(this.latestIds.hardware,message.shot_id);
       return this.result(false,'stroke_calibration_active');
     }
-    if (this.game.mode !== modeFor(source)) return this.result(false, 'inactive_mode');
+    if (!matchesMode(this.game.mode,source)) return this.result(false, 'inactive_mode');
     if (message.type === 'aim') {
       if (!angleValid(message.angle_deg) || (message.power !== undefined && !range(message.power, 0, 100)) ||
           (message.pullback_mm !== undefined && !range(message.pullback_mm, 0, MAX_PULLBACK_MM))) return this.result(false, 'invalid_aim');

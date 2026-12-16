@@ -42,3 +42,9 @@ Before replacing the firmware, preserve a full 8 MB flash backup and verify its 
 5. Follow [the reproduction guide](../REPRODUCE.md). No board-specific port or local toolchain path is required.
 
 The latest MP2 build compiles successfully; live button functionality must still be tested on the physical device.
+
+## Direct Wi-Fi firmware
+
+The separate `sticks3_wifi/sticks3_wifi.ino` sketch publishes MP2 over both USB and a direct StickS3 hotspot. The computer connects to the device at `192.168.4.1:4210`. The sample interval target is 20 ms. The [16 December evaluation](../docs/live-validation-2026-12-16.md) documents the measured host arrival intervals and the remaining reliability limit.
+
+Before building this sketch, copy `sticks3_wifi/motion_pool_wifi_local.example.h` to `sticks3_wifi/motion_pool_wifi_local.h` and set your own hotspot passphrase. Keep the local header private. When the firmware is already installed on the intended controller, use its configured hotspot credentials and keep the existing firmware.

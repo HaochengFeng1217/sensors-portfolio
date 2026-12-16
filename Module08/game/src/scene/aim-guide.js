@@ -15,15 +15,20 @@ export class AimGuide {
     this.group.add(this.direction);this.direction.renderOrder=4;this.direction.frustumCulled=false;
   }
   setTheme(cyber){
-    this.line.material.color.setHex(cyber?0x9bfbff:0xe8f4e4);
-    this.ghost.material.color.setHex(cyber?0x41edf8:0xe3eee4);
+    this.lineColor=cyber?0x9bfbff:0xe8f4e4;
+    this.ghostColor=cyber?0x41edf8:0xe3eee4;
     this.direction.material.color.setHex(cyber?0xfaa4ec:0xf6c96c);
   }
-  sync(game, enabled) {
+  sync(game, enabled, targets) {
+    this.firstContact=null;
     this.group.visible=enabled&&[States.AIMING,States.READY,States.BACKSWING].includes(game.state)&&!game.strikeAnimation&&!game.physics.cue.pocketed;
     if(!this.group.visible)return;
     const origin=game.physics.cue.body.position;
     const hit=predictAim(origin,game.angle,game.physics.balls);
+    if (targets && hit.kind==='ball') this.firstContact={number:hit.number,allowed:targets.includes(hit.number)};
+    const color=this.firstContact ? (this.firstContact.allowed ? 0x9bfdab : 0xff876f) : null;
+    this.line.material.color.setHex(color??this.lineColor??0xe8f4e4);
+    this.ghost.material.color.setHex(color??this.ghostColor??0xe3eee4);
     const dir=angleVector(game.angle);
     const p=this.line.geometry.attributes.position;
     p.setXYZ(0,origin.x+dir.x*RADIUS,.005,origin.z+dir.z*RADIUS);

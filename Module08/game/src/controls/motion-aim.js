@@ -47,7 +47,7 @@ export class RelativeImuAim {
     if (this.state !== 'tracking' || !this.q || !axes.every(k=>Number.isFinite(sample[k])) || !Number.isFinite(sample.sensor_timestamp_ms)) return null;
     const g=rotate([this.q[0],-this.q[1],-this.q[2],-this.q[3]],[0,0,1]);
     const x=sample.ax-g[0],y=sample.ay-g[1],z=sample.az-g[2];
-    return {timestamp_ms:sample.sensor_timestamp_ms,axial_g:-x,lateral_g:Math.hypot(y,z),gyro_dps:Math.hypot(sample.gx,sample.gy,sample.gz)};
+    return {timestamp_ms:sample.sensor_timestamp_ms,axial_g:-x,lateral_g:Math.hypot(y,z),gyro_dps:Math.hypot(sample.gx,sample.gy,sample.gz),roll_dps:Math.abs(sample.gx-this.bias[0])};
   }
   update(sample){
     if(this.state==='uncalibrated'||!axes.every(k=>Number.isFinite(sample[k]))||!Number.isFinite(sample.sensor_timestamp_ms))return null;

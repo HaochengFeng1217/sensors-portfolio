@@ -1,7 +1,7 @@
 import csv from '../../docs/measurements/stroke_calibration_trace.csv?raw';
 import { replayRecordedStrokes } from '../controls/recorded-strokes.js';
 import { DEFAULT_PROFILE, LEVELS, TRIALS_PER_LEVEL, validateProfile } from '../controls/stroke-profile.js';
-import { Modes } from '../game/controller.js';
+import { stickTransport } from '../game/controller.js';
 import { readPreference, savePreference } from './preferences.js';
 
 const $ = id => document.getElementById(id);
@@ -95,7 +95,7 @@ export class StrokeLabUI {
     this.lastDraw = performance.now();
     const p = this.protocol, c = p.strokeCalibration.status, calibrating = p.strokeCalibration.active, g = this.game;
     const recorded = this.source.value === 'recorded', example = this.examples[this.selected];
-    const canCalibrate = g.mode === Modes.HARDWARE && g.connections.hardware && g.canAim && !g.locked && p.motionAim.state === 'tracking';
+    const canCalibrate = stickTransport(g.mode) && g.remoteConnected && g.canAim && !g.locked && p.motionAim.state === 'tracking';
     const busy = g.locked || !!g.strikeAnimation || g.state === 'BALLS_MOVING';
     $('examples').hidden = !recorded;
     [...$('examples').children].forEach((button,i)=>button.setAttribute('aria-pressed',String(i===this.selected)));

@@ -1,92 +1,60 @@
 # Module 08 — Motion Pool
 
-**Motion-controlled 3D billiards** · HSBI Sensors & Actuators · Final project · Winter semester 2026/27
+**Motion-controlled 3D billiards** · HSBI Sensors & Actuators · Winter semester 2026/27
 
-Motion Pool maps movements of an M5StickS3 to on-screen aiming and stroke detection. Players can also use a keyboard and mouse for solo practice or local two-player 8-ball. The wired USB prototype has been tested with real sensor data. The project goal is to add wireless cue input and LED-matrix feedback.
+We built a 3D pool game that maps M5StickS3 movements to aiming and strokes. Players can use a keyboard and mouse for practice or share one controller in a local two-player 8-ball match. USB is the demonstrated desktop setup. Direct Wi-Fi is an alternative input path that still needs a controlled reliability test.
 
-[Start the game](#quick-start) · [See the measured results](#measured-results) · [Review project status](#project-status) · [Reproduce the setup](REPRODUCE.md)
+[Start the game](REPRODUCE.md) · [Measured results](#measured-results) · [Watch the Wi-Fi missed-stroke clip](docs/evidence/2026-12-16-wifi-missed-stroke.mp4) · [Read the evidence notes](docs/live-validation-2026-12-16.md)
 
-[![Cyberpunk table in free view with the two-player scoreboard](game/docs/screenshots/07-cyberpunk-two-player.jpg)](game/docs/PHASE3.md)
-
-*Phase 3 running locally in keyboard and mouse mode. [Classic table preview](game/docs/screenshots/03-free-view.jpg).*
-
-| Software validation | USB telemetry | Recorded stroke replay |
-| --- | --- | --- |
-| **42/42** automated tests passed | **48.7 Hz** in a measured run with no sequence gaps | **3/3** recorded excerpts each produced one accepted shot event |
+![The Motion Pool table and two-player scoreboard](game/docs/screenshots/07-cyberpunk-two-player.jpg)
 
 ## Quick start
 
-Install **Node.js 22 LTS**, download or clone the repository, and open `Module08/game`. The prebuilt game runs in a WebGL 2 browser.
+Install Node.js 22 LTS, clone or download this repository, then follow the [reproduction guide](REPRODUCE.md). The prebuilt game runs locally in a WebGL 2 browser. On macOS, the included `Open-Motion-Pool.command` opens the game at `http://127.0.0.1:8891/`.
 
-| On Windows | On macOS or Linux |
+| Control mode | How to use it |
 | --- | --- |
-| Double-click `start-motion-pool.cmd`. | Run `bash start-motion-pool.sh`. |
+| **Keyboard & Mouse** | Drag or use A/D to aim, W/S to set power, and Space to strike. |
+| **StickS3 · USB** | Connect the powered StickS3 with a USB data cable, select this mode, and click **Connect USB**. The first valid frames confirm the connection. |
+| **StickS3 · Direct Wi-Fi** | Join the StickS3 hotspot from the Mac, select this mode, and click **Connect Wi-Fi**. The page shows the receive count and records the raw frames locally. |
 
-Open the local address printed in the terminal and leave the launcher running. Drag the mouse to aim or use **A/D** to adjust the angle by **0.25°** per tap. Use **W/S** to adjust power, **Space** to shoot, **C** to change camera, and **R** to reset.
+Calibrate aim while holding the StickS3 still. Lock aim before making a stroke. Disconnect the active bridge from its own panel before switching transports. The bridge can stop while the game stays open. Use the same browser and local address to retain a saved personal stroke profile.
 
-Choose **Two players · 8-ball** for a shared-table match. Select **Cyberpunk** to change the theme, or open **Stroke Lab → Recorded StickS3** to inspect saved cue gestures without a device.
-
-**With a StickS3**, connect it over USB and run the matching `start-sticks3` launcher in a second terminal. Select **StickS3 Controller**, hold the device still to calibrate, then aim and lock the direction. The complete setup includes Python, serial-port selection and firmware requirements. [Reproduction guide for Windows and macOS](REPRODUCE.md) · [StickS3 firmware](firmware/README.md)
+In **Two players · 8-ball**, share the controller as turns change. After groups are assigned, the ball rack and aim guide mark which ball can be contacted first. Once your group is cleared, the 8-ball becomes the first-contact target. A foul that changes the active player shows the cause and the next player in a table notice once the balls settle. See the [local house rules](game/docs/PHASE3.md#house-rules).
 
 ## System architecture
 
 ```mermaid
 flowchart TD
-    IMU["StickS3 · BMI270"] -->|USB serial| Bridge["Python serial reader · Node.js bridge"]
-    Bridge -->|WebSocket telemetry| Signal["Browser · relative aim and stroke detection"]
-    Signal --> Game["3D physics, scoring and audio"]
+    Stick["StickS3 · BMI270"] -->|USB serial| USB["USB bridge"]
+    Stick -->|Direct Wi-Fi / TCP| WiFi["Wi-Fi bridge"]
+    USB -->|Local WebSocket| Game["Browser · relative aim, stroke detection and physics"]
+    WiFi -->|Local WebSocket| Game
     Manual["Keyboard and mouse"] --> Game
 ```
 
-The firmware streams three acceleration axes and three gyroscope axes with device timestamps. MP2 adds a button-press counter. In the browser, a stationary calibration estimates gyro bias. Gravity helps correct tilt, and the gyro tracks relative yaw. The BMI270 has no magnetometer, so the heading can drift over time.
+The device streams three acceleration axes, three angular-rate axes, a sensor timestamp, and a button counter. A stationary calibration estimates gyro bias. Gravity helps correct tilt, and the gyro tracks relative yaw. Heading can drift over time. Axial acceleration and its integral determine the game power. The reported pullback and power are virtual values. This implementation uses neither measured cue travel nor measured impact force.
 
-The detector uses filtered axial acceleration to estimate gameplay power. Virtual cue pullback and power are derived from motion features. Measuring physical displacement and impact force requires separate instrumentation. [Protocol and game states](game/docs/INTEGRATION.md) · [Aiming method](game/docs/PHASE2_TASK2.md) · [Stroke detector](game/docs/PHASE3.md#power-and-stroke-lab)
+The web page uses separate local controls for USB and Direct Wi-Fi. Only one bridge can own the controller connection at a time. When the input disappears, the game clears stale telemetry and unlocks aim. A shot already in motion continues under the local physics simulation. [Firmware and MP2 format](firmware/README.md) · [WebSocket contract](game/docs/INTEGRATION.md)
 
 ## Measured results
 
-The StickS3 traces were collected on **9 December 2026**.
-
 | Check | Result | Evidence |
 | --- | --- | --- |
-| Continuous USB stream | 2,374 valid frames over 48.732 s at 48.695 Hz, with zero sequence gaps in that window | [USB bring-up record](game/docs/PHASE2_TASK1.md#actual-results) |
-| Stationary measurement | 480 valid frames over 9.980 s with a mean acceleration magnitude of 1.00219 g | [CSV](game/docs/measurements/task1_imu_trace.csv) · [Signal plot](game/docs/measurements/task1_imu_trace.svg) |
-| Relative aim | Horizontal rotation followed the physical cue in a live check. A/D trim persisted across incoming samples. | [Live aim validation](game/docs/PHASE2_TASK2.md#live-browser-and-user-verification) |
+| USB, initial bring-up | 2,374 valid frames at 48.70 Hz, with zero sequence gaps in the measured window | [9 Dec USB bring-up](game/docs/PHASE2_TASK1.md#actual-results) |
+| USB compared with Direct Wi-Fi | In separate one-minute windows, 48.00 Hz over USB and 49.99 Hz over Wi-Fi. Maximum host arrival gaps were 31 ms and 151 ms respectively. | [16 Dec comparison and conditions](docs/live-validation-2026-12-16.md#system-measurement) |
+| Relative aim | 21 outward-and-return cycles at nominal ±30° and ±60°. The final return residual was +10.85°. | [Angle characterization and uncertainty limits](docs/aim-characterization.md) |
+| Historical Stroke Lab replay | Three previously recorded USB examples produced one event each, with 17%, 54% and 85% game power. | [Recorded CSV](game/docs/measurements/stroke_calibration_trace.csv) · [Waveform plot](game/docs/measurements/stroke_calibration_trace.svg) |
+| Software verification | 52 automated tests passed and the production build succeeded. | [Regression suite](game/tests/) |
 
-### Stroke Lab replay
+## Observed failure — missed stroke over Direct Wi-Fi
 
-Each recorded gesture produced one accepted event with the default V3 profile. The earlier still and rotation trace produced zero accepted events during replay.
+[![The game shows BACKSWING while the shot counter reads 04](docs/evidence/2026-12-16-wifi-missed-stroke.jpg)](docs/evidence/2026-12-16-wifi-missed-stroke.mp4)
 
-| Recorded gesture | Filtered peak (g) | Positive integral (g·s) | Game power |
-| --- | ---: | ---: | ---: |
-| Light | 0.344 | 0.0470 | **17%** |
-| Medium | 1.764 | 0.1666 | **54%** |
-| Strong | 3.562 | 0.2301 | **85%** |
+[Watch the 2.4-second clip](docs/evidence/2026-12-16-wifi-missed-stroke.mp4). At about 0.73 s the interface shows **BACKSWING**. At about 1.57 s it has returned to **READY**, and the counter remains at **04**. This confirms a missed shot after the pullback was registered. The clip does not identify which detection gate rejected the movement or whether arrival jitter contributed. [Failure record and replay-based improvement](docs/live-validation-2026-12-16.md#observed-failure)
 
-![Stroke Lab showing the recorded strong gesture and its accepted event](game/docs/screenshots/08-stroke-lab-replay.jpg)
+## Scope and contribution
 
-*Offline replay of the strong USB recording. The orange marker shows when the detector recognized the stroke. The three examples informed tuning. Repeated live trials are needed to measure reliability across players.* [Recorded CSV](game/docs/measurements/stroke_calibration_trace.csv) · [Measurement plot](game/docs/measurements/stroke_calibration_trace.svg) · [Phase 3 validation](game/docs/PHASE3.md)
+This entry covers my computer-side Motion Pool implementation: the browser game, USB and direct Wi-Fi bridges, angle and stroke diagnostics, two-player feedback, and the evidence linked above. The team’s MiniKit / ESP-NOW / HUB75 path is separate from this build. A second sensor and a physical actuator were not verified in the direct-Mac setup.
 
-## Project status
-
-| Work | Status |
-| --- | --- |
-| 3D game, two-player rules, manual controls and themes | Browser-tested. Production build and 42 automated tests passed on macOS. |
-| StickS3 USB telemetry and relative aiming | Verified with real hardware on macOS. |
-| V3 stroke detection, personal calibration and MP2 aim lock | Recorded replay and software tests passed. Repeated live shots and physical blue-button behavior still need verification. |
-| VL53L0X pullback measurement | Pending sensor mounting, reference calibration and validation. |
-| ESP-NOW, MiniKit and HUB75 | Pending integration with Motion Pool and end-to-end testing. |
-| Windows launch | Launcher included. Native Windows acceptance is pending. |
-
-The team’s Sensor Lab and ESP-NOW firmware were unavailable during this integration, so the current game uses an independent direct-USB firmware and bridge. [USB bring-up and firmware backup record](game/docs/PHASE2_TASK1.md)
-
-## Documentation
-
-| If you want to… | Start here |
-| --- | --- |
-| Run a demo or reproduce the setup | [Reproduction guide](REPRODUCE.md) · [Game controls](game/README.md) |
-| Review the experiments | [USB telemetry](game/docs/PHASE2_TASK1.md) · [Relative aim](game/docs/PHASE2_TASK2.md) · [Phase 3 results](game/docs/PHASE3.md) |
-| Extend or test the project | [Firmware](firmware/README.md) · [WebSocket contract](game/docs/INTEGRATION.md) · [Tests](game/tests/) |
-
-From `Module08/game`, run `npm ci`, `npm test` and `npm run build` to install dependencies, run the regression suite and rebuild the game.
-
-[Back to portfolio](../README.md) · Computer-side implementation and portfolio by **Haocheng Feng**, with AI assistance.
+**Haocheng Feng** · Computer-side implementation, measurements and portfolio documentation, with AI assistance. [Back to portfolio](../README.md)

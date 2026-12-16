@@ -47,6 +47,48 @@ function hardware() {
   for(let i=0;i<90;i++)sample();
   return {g,p,sample,press};
 }
+test('locked gameplay fires once on a coherent fast thrust after rear motion', () => {
+  const {g,p,press}=hardware();
+  press();
+  let time=0;
+  const feed=(count,axial,lateral=0,roll=0,interval=20)=>{
+    for(let i=0;i<count;i++)p.processStroke(null,{
+      timestamp_ms:time+=interval,axial_g:axial,lateral_g:lateral,gyro_dps:roll,roll_dps:roll
+    });
+  };
+  feed(20,0);
+  feed(8,-.25);
+  assert.equal(p.stroke.phase,'BACKSWING');
+  feed(2,1.3,.3);
+  assert.equal(g.strikeAnimation,null);
+  feed(4,.3,1.2);
+  assert.equal(p.lastStroke?.completion,'rear_fast_thrust');
+  assert.ok(g.strikeAnimation);
+  feed(10,1.4);
+  for(let i=0;i<20;i++)g.update(.02);
+  assert.equal(g.shots,1);
+});
+test('fast thrust requires a draw, consecutive samples, and low shaft roll', () => {
+  for(const [draw,spacing,lateral,roll] of [
+    [false,20,.2,0],[true,40,.2,0],[true,20,1.5,0],[true,20,.2,130]
+  ]){
+    const detector=new ImuStrokeDetector(DEFAULT_PROFILE,'normal',{fastThrust:true});
+    let time=0;
+    const feed=(count,axial,side=0,gx=0,interval=20)=>Array.from({length:count},()=>detector.update({
+      timestamp_ms:time+=interval,axial_g:axial,lateral_g:side,gyro_dps:gx,roll_dps:gx
+    })).filter(Boolean);
+    feed(20,0);
+    if(draw)feed(8,-.25);
+    assert.equal(feed(2,1.3,lateral,roll,spacing).length,0);
+    assert.equal(feed(60,0,1.2).length,0);
+    assert.equal(detector.status.lastDecision?.accepted,false);
+    feed(20,0);
+    assert.equal(detector.phase,'READY');
+    feed(8,-.25);
+    feed(2,1.3,.2);
+    assert.equal(feed(4,.3,.2)[0]?.completion,'rear_fast_thrust');
+  }
+});
 test('personal calibration uses nine isolated samples, consumes button presses, and never queues a game shot', () => {
   const {g,p,sample,press}=hardware();
   assert.ok(p.startStrokeCalibration());

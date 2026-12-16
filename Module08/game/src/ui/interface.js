@@ -1,14 +1,15 @@
-import { Modes, States, GameTypes } from '../game/controller.js';
+import { Modes, States, GameTypes, stickTransport } from '../game/controller.js';
 import { StrokeLabUI } from './stroke-lab.js';
 import { readPreference, savePreference } from './preferences.js';
 const $ = id => document.getElementById(id);
 const colors=['','#e4b73d','#3871c2','#c44742','#8a62a7','#d98843','#329471','#a93c53','#131c22'];
 const stateCopy={AIMING:'AIMING',READY:'READY',BACKSWING:'BACKSWING',STRIKING:'STRIKING',BALLS_MOVING:'BALLS MOVING',FINISHED:'FINISHED',FAULT:'CONTROLLER OFFLINE'};
-const telemetryLabels=[['ax','AX (g)'],['ay','AY (g)'],['az','AZ (g)'],['gx','GX (°/s)'],['gy','GY (°/s)'],['gz','GZ (°/s)'],['tof_mm','ToF (mm)'],['hz','Receive rate (Hz)'],['sensor_timestamp_ms','Source timestamp (ms)'],['received_at_ms','PC receipt time'],['angle_deg','Motion angle (°)'],['power','Motion power (%)'],['esp_now_connected','ESP-NOW'],['button_presses','Button presses'],['button_feedback','Button feedback'],['shot_id','Last shot ID']];
+const telemetryLabels=[['transport','Input source'],['valid_frames','Valid frames'],['ax','AX (g)'],['ay','AY (g)'],['az','AZ (g)'],['gx','GX (°/s)'],['gy','GY (°/s)'],['gz','GZ (°/s)'],['tof_mm','ToF (mm)'],['hz','Receive rate (Hz)'],['sensor_timestamp_ms','Source timestamp (ms)'],['received_at_ms','PC receipt time'],['angle_deg','Motion angle (°)'],['power','Motion power (%)'],['esp_now_connected','ESP-NOW'],['button_presses','Button presses'],['button_feedback','Button feedback'],['shot_id','Last shot ID']];
 
 export class GameUI {
   constructor(game,scene,sound,protocol,simulator) {
-    Object.assign(this,{game,scene,sound,protocol,simulator});this.bridgeOnline=false;this.simOnline=false;this.feedbackTimer=null;
+    Object.assign(this,{game,scene,sound,protocol,simulator});this.bridgeOnline=false;this.simOnline=false;this.feedbackTimer=null;this.foulTimer=null;
+    $('dismiss-foul').onclick=()=>this.hideFoul();
     this.ids={};for(const id of ['mode','power','pullback','strike','aim-left','aim-right','lock-aim','score','remaining','shots','game-state','angle','power-value','pullback-value','progress-bar','hardware-status','bridge-dot','bridge-label','mode-detail','lock-indicator','finished','finish-copy','aim-assist','mouse-aim','view-hint','sim-panel','sim-connect','sim-angle','sim-power','sim-result','debug','mute','motion-calibration','motion-calibrate','motion-calibration-status','stroke-status'])this.ids[id]=$(id);
     this.miniBalls=[];
     for(let n=1;n<=15;n++) {
@@ -23,7 +24,7 @@ export class GameUI {
     this.ids.pullback.addEventListener('input',()=>act(()=>game.setPullback(Number(this.ids.pullback.value))));
     this.ids['aim-left'].onclick=()=>act(()=>game.setAimAngle(game.angle-5));
     this.ids['aim-right'].onclick=()=>act(()=>game.setAimAngle(game.angle+5));
-    this.ids['lock-aim'].onclick=()=>{if([Modes.KEYBOARD,Modes.HARDWARE].includes(game.mode)){sound.activate();if(game.mode===Modes.HARDWARE)protocol.buttonFeedback=protocol.toggleHardwareLock().reason;else if(game.locked)game.unlockAim();else game.lockAim();}this.refresh();};
+    this.ids['lock-aim'].onclick=()=>{if((game.mode===Modes.KEYBOARD||stickTransport(game.mode))){sound.activate();if(stickTransport(game.mode))protocol.buttonFeedback=protocol.toggleHardwareLock().reason;else if(game.locked)game.unlockAim();else game.lockAim();}this.refresh();};
     this.ids['motion-calibrate'].onclick=()=>{protocol.startMotionCalibration();this.refresh();};
     $('game-type').onchange=()=>{
       if(game.setGameType($('game-type').value)){protocol.resetMotionAim();scene.balls.reset();this.notice('New rack');}
@@ -46,7 +47,17 @@ export class GameUI {
     $('visual-effects').onchange=()=>{this.applyTheme(this.theme);savePreference('effects',$('visual-effects').checked);};
     this.applyTheme(this.theme);
     this.ids.strike.onclick=()=>act(()=>{if(!game.strike())this.notice('Wait until the table is ready',true);});
-    this.ids.mode.onchange=()=>{protocol.resetMotionAim();game.setControlMode(this.ids.mode.value);if(game.mode!==Modes.KEYBOARD)this.ids.debug.open=true;this.refresh();};
+    const query=new URLSearchParams(location.search);
+    this.ids.mode.onchange=()=>{
+      protocol.resetMotionAim();
+      game.setControlMode(this.ids.mode.value);
+      if(game.mode!==Modes.KEYBOARD)this.ids.debug.open=true;
+      this.refresh();
+    };
+    if(query.get('hardware')==='1') {
+      this.ids.mode.value=Modes.HARDWARE;
+      this.ids.mode.onchange();
+    }
     for(const btn of document.querySelectorAll('[data-camera]'))btn.onclick=()=>scene.rig.setMode(btn.dataset.camera);
     $('reset').onclick=()=>this.reset();$('play-again').onclick=()=>this.reset();
     this.ids.mute.onclick=()=>{sound.setEnabled(!sound.enabled);this.ids.mute.innerHTML=sound.enabled?'♪ <span>Sound on</span>':'× <span>Muted</span>';this.ids.mute.setAttribute('aria-label',sound.enabled?'Mute sound':'Enable sound');};
@@ -63,10 +74,28 @@ export class GameUI {
   get mouseAimEnabled(){return this.ids['mouse-aim'].checked;}
   reset(){this.protocol.resetMotionAim();this.game.resetGame();this.scene.balls.reset();this.notice('New rack');this.refresh();}
   notice(text,warn=false){const f=$('feedback');f.textContent=text;f.classList.toggle('warn',warn);f.classList.add('active');clearTimeout(this.feedbackTimer);this.feedbackTimer=setTimeout(()=>f.classList.remove('active'),1700);}
+  hideFoul(){
+    clearTimeout(this.foulTimer);
+    $('foul-popup').hidden=true;
+  }
+  showFoul(event){
+    this.hideFoul();
+    const {players}=this.game.match;
+    $('foul-reason').textContent=`${players[event.player].name} · ${event.foul.replace(/^Foul · /,'')}`;
+    $('foul-next').textContent=`${players[event.active].name} takes the next shot`;
+    $('foul-popup').hidden=false;
+    this.foulTimer=setTimeout(()=>this.hideFoul(),5500);
+  }
   event(event){
+    if(event.type==='reset'||event.type==='strike')this.hideFoul();
     if(event.type==='pocket')this.notice(event.number===0?'Scratch · cue ball pocketed':`Ball ${event.number} pocketed`,event.number===0);
     if(event.type==='respot')this.notice(event.number===8?'8-ball re-spotted':'Cue ball re-spotted',true);
-    if(event.type==='turn_complete'&&event.winner===null)this.notice(event.keepTurn?event.message:`${this.game.match.players[event.active].name} · at the table`,!!event.foul);
+    if(event.type==='turn_complete'&&event.winner===null){
+      if(event.foul&&event.active!==event.player){
+        $('feedback').classList.remove('active');
+        this.showFoul(event);
+      }else this.notice(event.keepTurn?event.message:`${this.game.match.players[event.active].name} · at the table`);
+    }
     if(event.type==='finished')this.notice(this.game.gameType===GameTypes.VERSUS?'Match complete':'Table cleared');
   }
   setBridgeStatus(on){this.bridgeOnline=on;}
@@ -74,6 +103,8 @@ export class GameUI {
   refresh(){
     const g=this.game,s=g.getGameState(),i=this.ids,manual=s.mode===Modes.KEYBOARD;
     const canAim=g.canAim&&manual;
+    const transport=stickTransport(s.mode);
+    const hardwareReady=Boolean(transport&&g.remoteConnected);
     this.lab?.refresh();
     i['game-state'].textContent=stateCopy[s.state];
     const versus=s.game_type===GameTypes.VERSUS,match=s.match;
@@ -103,21 +134,46 @@ export class GameUI {
     i.power.value=s.power;i.power.style.background=`linear-gradient(to right,var(--accent) 0 ${s.power}%,var(--track,#33443b) ${s.power}% 100%)`;
     i.pullback.value=s.pullback_mm;i['pullback-value'].textContent=`${Math.round(s.pullback_mm)} mm`;
     i['lock-indicator'].textContent=s.locked?'LOCKED':'UNLOCKED';i['lock-aim'].textContent=s.locked?'Unlock aim':'Lock aim';
-    i['aim-left'].disabled=i['aim-right'].disabled=!canAim||s.locked;i['lock-aim'].disabled=this.protocol.strokeCalibration.active||!(canAim||(s.mode===Modes.HARDWARE&&s.connected&&g.canAim&&(s.locked||this.protocol.motionAim.state==='tracking')));
+    i['aim-left'].disabled=i['aim-right'].disabled=!canAim||s.locked;i['lock-aim'].disabled=this.protocol.strokeCalibration.active||!(canAim||(hardwareReady&&g.canAim&&(s.locked||this.protocol.motionAim.state==='tracking')));
     i.power.disabled=i.pullback.disabled=!canAim;i.strike.disabled=!canAim||s.power<=0;
     i.score.textContent=String(s.score).padStart(2,'0');i.remaining.textContent=String(s.remaining_balls).padStart(2,'0');i.shots.textContent=String(s.shots).padStart(2,'0');
     i['progress-bar'].style.width=`${s.score/15*100}%`;
-    for(let n=1;n<=15;n++){const ball=g.physics.balls.find(b=>b.number===n);this.miniBalls[n-1].classList.toggle('pocketed',ball.pocketed);}
+    const targets=g.canAim ? match?.firstContactTargets : null;
+    const rule=$('first-contact-rule'), aim=$('first-contact-aim');
+    rule.hidden=!targets;
+    if(targets){
+      const p=match.players[match.active];
+      rule.textContent=p.onEight?'First contact: 8-ball only':`First contact: ${p.group} only`;
+    }
+    const predicted=targets&&this.aimGuideEnabled ? this.scene.guide.firstContact : null;
+    aim.hidden=!predicted;
+    if(predicted){
+      aim.dataset.allowed=String(predicted.allowed);
+      aim.textContent=predicted.allowed?`✓ Ball ${predicted.number} · legal first contact`:`× Ball ${predicted.number} · wrong first contact`;
+    }
+    for(const ball of g.physics.balls){
+      if(ball.number===0)continue;
+      const icon=this.miniBalls[ball.number-1];
+      icon.classList.toggle('pocketed',ball.pocketed);
+      const role=targets&&!ball.pocketed?(targets.includes(ball.number)?'allowed':'blocked'):'';
+      if(icon.dataset.contact!==role){
+        icon.dataset.contact=role;
+        const label=`Ball ${ball.number}${role==='allowed'?' · legal first contact':role==='blocked'?' · wrong first contact':''}`;
+        icon.title=label;icon.setAttribute('aria-label',label);
+      }
+    }
     const motion=this.protocol.motionAim.status;
-    i['motion-calibration'].classList.toggle('hidden',s.mode!==Modes.HARDWARE);
+    i['motion-calibration'].classList.toggle('hidden',!transport);
     $('button-status').textContent='Blue button · '+this.protocol.buttonFeedback;
-    i['motion-calibrate'].disabled=this.protocol.strokeCalibration.active||!s.connected||!g.canAim||s.locked||motion.state==='calibrating';
+    i['motion-calibrate'].disabled=this.protocol.strokeCalibration.active||!hardwareReady||!g.canAim||s.locked||motion.state==='calibrating';
     i['motion-calibrate'].textContent=motion.state==='tracking'?'Recalibrate aim':'Calibrate aim';
     i['stroke-status'].textContent=this.protocol.strokeStatus?.reason??'';
-    document.querySelector('label[for="pullback"]').textContent=s.mode===Modes.HARDWARE?'Virtual pullback':'Pullback';
+    document.querySelector('label[for="pullback"]').textContent=transport?'Virtual pullback':'Pullback';
     i['motion-calibration-status'].textContent=motion.state==='calibrating'?`${motion.reason} · ${Math.round(motion.progress*100)}%`:motion.state==='tracking'?`${motion.reason} · A/D trim ${this.protocol.hardwareTrim.toFixed(2)}°`:motion.reason;
-    i.mode.value=s.mode;i['mode-detail'].textContent=manual?'Manual input · No hardware needed':s.mode===Modes.SIMULATION?(s.simulation_connected?'Simulated controller connected':'Connect simulator in diagnostics'):(s.connected?'Hardware bridge connected':'Waiting for hardware controller');
-    i['hardware-status'].innerHTML=`<span class="dot"></span> ${s.connected?'Hardware connected':'Hardware offline'}`;i['hardware-status'].classList.toggle('online',s.connected);
+    const directLabel=transport==='wifi'?'StickS3 · Direct Wi-Fi':'StickS3 · USB';
+    i.mode.value=s.mode;i['mode-detail'].textContent=manual?'Manual input · No hardware needed':s.mode===Modes.SIMULATION?(s.simulation_connected?'Simulated controller connected':'Connect simulator in diagnostics'):(hardwareReady?directLabel+' connected':`Waiting for ${directLabel}`);
+    const hardwareOnline=hardwareReady;
+    i['hardware-status'].innerHTML=`<span class="dot"></span> ${hardwareOnline?'Hardware connected':'Hardware offline'}`;i['hardware-status'].classList.toggle('online',hardwareOnline);
     i['bridge-dot'].classList.toggle('online',this.bridgeOnline);i['bridge-label'].textContent=this.bridgeOnline?'Local WebSocket bridge online · Hardware telemetry requires a controller.':'Local WebSocket bridge offline · Manual play remains available.';
     i['sim-panel'].classList.toggle('hidden',s.mode!==Modes.SIMULATION);i['sim-connect'].textContent=this.simOnline?'Disconnect simulator':'Connect simulator';
     i.finished.classList.toggle('hidden',s.state!==States.FINISHED);
@@ -126,11 +182,11 @@ export class GameUI {
     for(const btn of document.querySelectorAll('[data-camera]'))btn.classList.toggle('active',btn.dataset.camera===this.scene.rig.mode);
     i['view-hint'].textContent=this.scene.rig.mode==='orbit'?'Drag to orbit · Scroll to zoom · Right drag to pan':this.mouseAimEnabled?'Drag to aim · Scroll to zoom':'Drag to enter free view · Scroll to zoom';
     const source=s.mode===Modes.SIMULATION?'simulation':'hardware';
-    const connected=g.connections[source];
+    const connected=source==='simulation'?s.simulation_connected:hardwareReady;
     const data=connected?(this.protocol.telemetry[source]??{}):{};
     for(const [name,cell] of Object.entries(this.telemetryCells)){
-      const value=name==='shot_id'?(s.mode===Modes.KEYBOARD||!connected?null:s.shot_id):data[name];
-      cell.textContent=value==null?'N/A':name==='received_at_ms'?new Date(value).toISOString().slice(11,23)+' UTC':typeof value==='boolean'?(value?'Connected':'Offline'):typeof value==='number'?(name==='shot_id'?String(value):value.toFixed(2)):String(value);
+      const value=name==='transport'?(hardwareReady?directLabel:null):name==='shot_id'?(s.mode===Modes.KEYBOARD||!connected?null:s.shot_id):data[name];
+      cell.textContent=value==null?'N/A':name==='received_at_ms'?new Date(value).toISOString().slice(11,23)+' UTC':typeof value==='boolean'?(value?'Connected':'Offline'):typeof value==='number'?(['shot_id','valid_frames'].includes(name)?String(value):value.toFixed(2)):String(value);
     }
     if(s.mode===Modes.SIMULATION&&this.protocol.lastResult)i['sim-result'].textContent=this.protocol.lastResult.reason.replaceAll('_',' ');
   }

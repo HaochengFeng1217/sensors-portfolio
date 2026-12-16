@@ -23,7 +23,7 @@ export class ManualControls {
       event.preventDefault();
       if(code==='KeyC'&&!event.repeat){scene.rig.cycle();return;}
       if(code==='KeyR'&&!event.repeat){onReset();return;}
-      if(game.mode!==Modes.KEYBOARD&&!(game.mode===Modes.HARDWARE&&['KeyA','KeyD'].includes(code)))return;
+      if(game.mode!==Modes.KEYBOARD&&!([Modes.HARDWARE,Modes.DIRECT_WIFI,Modes.SENSOR_LAB].includes(game.mode)&&['KeyA','KeyD'].includes(code)))return;
       this.sound.activate();
       if(code==='Space'&&!event.repeat){game.strike();return;}
       if((code==='KeyA'||code==='KeyD')&&!event.repeat&&!this.pressed.has(code)){
@@ -54,7 +54,7 @@ export class ManualControls {
     canvas.addEventListener('contextmenu',event=>event.preventDefault());
   }
   update(dt) {
-    if(![Modes.KEYBOARD,Modes.HARDWARE].includes(this.game.mode)||!this.game.canAim){this.aimHeldSeconds=0;return;}
+    if(![Modes.KEYBOARD,Modes.HARDWARE,Modes.DIRECT_WIFI,Modes.SENSOR_LAB].includes(this.game.mode)||!this.game.canAim){this.aimHeldSeconds=0;return;}
     const key=this.pressed;
     const turn=Number(key.has('KeyD'))-Number(key.has('KeyA'));
     const power=Number(key.has('KeyW'))-Number(key.has('KeyS'));
